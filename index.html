@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SoloLevelling — Habit, Goal &amp; Discipline OS</title>
+  <meta name="description" content="Personal habit, goal, focus, and discipline tracker." />
+  <meta name="theme-color" content="#07090d" />
+  <meta name="application-name" content="SoloLevelling" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SoloLevelling" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar / Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L20 6.5v11L12 22l-8-4.5v-11L12 2z" />
+            <path d="M8.5 11.5L12 8l3.5 3.5" />
+            <path d="M9 15.5L12 12.5l3 3" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">SOLOLEVELLING</div>
+          <div class="brand-sub">Personal Discipline OS</div>
+        </div>
+      </div>
+
+      <!-- Level Card in Sidebar -->
+      <div class="level-card">
+        <div class="level-card-top">
+          <span class="level-badge" id="sidebarLevelBadge">LVL 1</span>
+          <span class="level-rank" id="sidebarRankName">Initiate</span>
+        </div>
+        <div class="xp-bar-track">
+          <div class="xp-bar-fill" id="sidebarXpFill" style="width: 0%"></div>
+        </div>
+        <div class="level-card-meta">
+          <span id="sidebarXpText">0 / 250 XP</span>
+          <span id="sidebarStreakText">0d streak</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Primary navigation">
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Command Center</span>
+        </button>
+        <button class="nav-item" data-view="habits">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          <span>Habits &amp; Streaks</span>
+        </button>
+        <button class="nav-item" data-view="goals">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+          <span>Goals &amp; Roadmap</span>
+        </button>
+        <button class="nav-item" data-view="focus">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+          <span>Focus &amp; Detox</span>
+        </button>
+        <button class="nav-item" data-view="body">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>
+          <span>Body &amp; Fuel</span>
+        </button>
+        <button class="nav-item" data-view="coach">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          <span>AI Coach &amp; Critique</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <span>Settings &amp; Backup</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="local-pill">
+          <span class="dot-live"></span>
+          <span>Local-first &bull; Private</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Command Center</h1>
+            <p class="page-subtitle" id="todayDateLabel"></p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" id="openQuickCheckinBtn">Evening Critique</button>
+          <button class="btn btn-primary" id="quickAddHabitBtn">+ New Habit</button>
+        </div>
+      </header>
+
+      <!-- VIEW: DASHBOARD -->
+      <section class="view active" id="view-dashboard">
+        <!-- Hero Row -->
+        <div class="dashboard-hero">
+          <div class="card ring-card">
+            <div class="ring-wrap">
+              <svg class="progress-ring" viewBox="0 0 140 140">
+                <circle class="ring-bg" cx="70" cy="70" r="58" />
+                <circle class="ring-fg" id="dailyRingCircle" cx="70" cy="70" r="58" stroke-dasharray="364.42" stroke-dashoffset="364.42" />
+              </svg>
+              <div class="ring-center">
+                <div class="ring-pct" id="dailyRingPct">0%</div>
+                <div class="ring-label">Daily Lock-In</div>
+              </div>
+            </div>
+            <div class="ring-details">
+              <div class="greeting-line" id="heroGreeting">Stay locked in.</div>
+              <p class="muted-copy" id="heroCritiqueSummary">Complete your morning protocol to build early momentum.</p>
+              <div class="hero-pills">
+                <span class="stat-pill"><strong id="heroHabitsDone">0/0</strong> Habits</span>
+                <span class="stat-pill"><strong id="heroTasksDone">0/0</strong> Plan Slots</span>
+                <span class="stat-pill"><strong id="heroFocusMins">0m</strong> Focus</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="card kpi-card">
+              <div class="kpi-label">Character Rank</div>
+              <div class="kpi-value" id="kpiRank">Lvl 1 &bull; Initiate</div>
+              <div class="kpi-sub" id="kpiXpToNext">250 XP to Level 2</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Active Best Streak</div>
+              <div class="kpi-value" id="kpiBestStreak">0 days</div>
+              <div class="kpi-sub" id="kpiTotalCheckins">0 total completions</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">Today's Fuel</div>
+              <div class="kpi-value" id="kpiCalories">0 kcal</div>
+              <div class="kpi-sub" id="kpiProtein">0g / 150g protein</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label">7-Day Consistency</div>
+              <div class="kpi-value" id="kpiWeeklyRate">0%</div>
+              <div class="kpi-sub">Rolling discipline average</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-Column Workspace -->
+        <div class="dashboard-columns">
+          <!-- Daily Timeline Protocol -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Daily Protocol Timeline</h2>
+                <p class="card-sub">Morning, Afternoon &amp; Evening execution with "Why this matters"</p>
+              </div>
+              <div class="header-actions">
+                <button class="btn btn-sm btn-ghost" id="regenPlanBtn">Refresh AI Plan</button>
+                <button class="btn btn-sm btn-secondary" id="addPlanTaskBtn">+ Add Slot</button>
+              </div>
+            </div>
+            <div class="timeline-slots" id="timelineContainer"></div>
+          </div>
+
+          <!-- Right Column: Today's Habits + 7-Day Activity + Goals -->
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Today's Core Habits</h2>
+                  <p class="card-sub">Tap to log completion and earn XP</p>
+                </div>
+                <button class="btn btn-sm btn-ghost" data-jump="habits">Manage</button>
+              </div>
+              <div class="habit-checklist" id="dashboardHabitsList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>7-Day Discipline Pulse</h2>
+                  <p class="card-sub">Daily completion rate over the past week</p>
+                </div>
+              </div>
+              <div class="pulse-chart" id="weeklyPulseChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Active Goals</h2>
+                  <p class="card-sub">Top long-term targets</p>
+                </div>
+                <button class="btn btn-sm btn-ghost" data-jump="goals">View All</button>
+              </div>
+              <div class="mini-goals-list" id="dashboardGoalsList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: HABITS -->
+      <section class="view" id="view-habits">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Habit Arsenal &amp; 28-Day Heatmap</h2>
+              <p class="card-sub">Build non-negotiable daily reps across Mindset, Fitness, Focus, Nutrition &amp; Social</p>
+            </div>
+            <div class="header-actions">
+              <select class="input select-sm" id="habitCategoryFilter" aria-label="Filter habits by category">
+                <option value="all">All Categories</option>
+                <option value="Mindset">Mindset</option>
+                <option value="Fitness">Fitness</option>
+                <option value="Focus">Focus</option>
+                <option value="Nutrition">Nutrition</option>
+                <option value="Social">Social</option>
+              </select>
+              <button class="btn btn-primary btn-sm" id="addHabitViewBtn">+ Create Habit</button>
+            </div>
+          </div>
+          <div class="habits-grid" id="habitsFullList"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: GOALS -->
+      <section class="view" id="view-goals">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Goals &amp; Milestone Roadmap</h2>
+              <p class="card-sub">Track measurable outcomes and break big targets into milestones</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="addGoalBtn">+ New Goal</button>
+          </div>
+          <div class="goals-grid" id="goalsFullList"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: FOCUS & DETOX -->
+      <section class="view" id="view-focus">
+        <div class="focus-layout">
+          <div class="card focus-timer-card">
+            <div class="card-header">
+              <div>
+                <h2>Deep Focus Timer</h2>
+                <p class="card-sub">Lock in distraction-free sprints and earn XP per completed block</p>
+              </div>
+            </div>
+            <div class="timer-presets">
+              <button class="chip active" data-mins="25">25m Sprint</button>
+              <button class="chip" data-mins="45">45m Deep Work</button>
+              <button class="chip" data-mins="60">60m Monk Mode</button>
+              <button class="chip" data-mins="10">10m Quick Win</button>
+            </div>
+            <div class="timer-display" id="focusTimerDisplay">25:00</div>
+            <input type="text" class="input timer-intent" id="focusIntentInput" placeholder="What single task are you locking in on?" />
+            <div class="timer-controls">
+              <button class="btn btn-primary" id="startTimerBtn">Start Focus</button>
+              <button class="btn btn-secondary" id="pauseTimerBtn" disabled>Pause</button>
+              <button class="btn btn-ghost" id="resetTimerBtn">Reset</button>
+            </div>
+            <div class="timer-footer-stat" id="focusTodaySummary">0 minutes locked in today</div>
+          </div>
+
+          <div class="stack-col">
+            <!-- Earn Your Scroll Detox Gate -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>"Earn Your Scroll" Detox Gate</h2>
+                  <p class="card-sub">Simulate Critique's app-blocker friction: complete a physical or breath rep before opening a distraction</p>
+                </div>
+              </div>
+              <div class="detox-box">
+                <label class="field-label" for="detoxAppInput">Tempting app or site</label>
+                <div class="detox-row">
+                  <input type="text" class="input" id="detoxAppInput" value="Instagram / YouTube Shorts" />
+                  <select class="input" id="detoxChallengeSelect">
+                    <option value="20 Push-ups">20 Push-ups</option>
+                    <option value="2-Min Box Breathing">2-Min Box Breathing</option>
+                    <option value="25 Air Squats">25 Air Squats</option>
+                    <option value="1-Min Cold Water / Walk">1-Min Walk Away</option>
+                  </select>
+                </div>
+                <div class="detox-actions">
+                  <button class="btn btn-primary" id="completeDetoxBtn">I Completed the Challenge (+25 XP)</button>
+                  <button class="btn btn-ghost" id="resistedUrgeBtn">I Resisted Completely (+40 XP)</button>
+                </div>
+                <div class="detox-log" id="detoxLogList"></div>
+              </div>
+            </div>
+
+            <!-- Guided Box Breathing -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Box Breathing Pacer (4-4-4-4)</h2>
+                  <p class="card-sub">Reset nervous system &amp; regain composure</p>
+                </div>
+                <button class="btn btn-sm btn-secondary" id="toggleBreathBtn">Start Pacer</button>
+              </div>
+              <div class="breath-widget">
+                <div class="breath-orb" id="breathOrb">
+                  <span id="breathPhaseText">Ready</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: BODY & FUEL -->
+      <section class="view" id="view-body">
+        <div class="body-layout">
+          <!-- Nutrition -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Nutrition &amp; Macros</h2>
+                <p class="card-sub">Fast daily meal and macro tracking</p>
+              </div>
+              <button class="btn btn-sm btn-primary" id="addMealBtn">+ Log Meal</button>
+            </div>
+            <div class="macro-bars" id="macroBarsContainer"></div>
+            <div class="log-list" id="mealsList"></div>
+          </div>
+
+          <!-- Workouts & Posture Check -->
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Workout &amp; Sets Logger</h2>
+                  <p class="card-sub">Log lifts, reps, cardio, and strength progression</p>
+                </div>
+                <button class="btn btn-sm btn-primary" id="addWorkoutBtn">+ Log Workout</button>
+              </div>
+              <div class="log-list" id="workoutsList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Posture &amp; Energy Self-Check</h2>
+                  <p class="card-sub">Quick physical presence audit</p>
+                </div>
+              </div>
+              <form id="postureCheckForm" class="stack-form">
+                <div class="form-row-2">
+                  <div>
+                    <label class="field-label" for="postureScoreInput">Posture Alignment (1-10)</label>
+                    <input class="input" type="number" id="postureScoreInput" min="1" max="10" value="7" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="energyScoreInput">Physical Energy (1-10)</label>
+                    <input class="input" type="number" id="energyScoreInput" min="1" max="10" value="7" />
+                  </div>
+                </div>
+                <input class="input" type="text" id="postureNoteInput" placeholder="e.g., Shoulders rolled back, neck stacked, hydrated 2L" />
+                <button class="btn btn-secondary btn-sm" type="submit">Save Presence Audit (+15 XP)</button>
+              </form>
+              <div class="log-list" id="postureLogsList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: AI COACH & CRITIQUE -->
+      <section class="view" id="view-coach">
+        <div class="coach-layout">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Live Critique Engine</h2>
+                <p class="card-sub">Honest audit generated from your real habits, streaks, focus &amp; fuel logs</p>
+              </div>
+              <button class="btn btn-sm btn-primary" id="runAuditBtn">Run Fresh Audit</button>
+            </div>
+            <div class="audit-panel" id="coachAuditPanel"></div>
+          </div>
+
+          <div class="card coach-chat-card">
+            <div class="card-header">
+              <div>
+                <h2>Personal Coach Chat</h2>
+                <p class="card-sub" id="coachModeBadge">Mode: Offline Smart Coach (or add API key in Settings)</p>
+              </div>
+            </div>
+            <div class="chat-messages" id="coachChatMessages"></div>
+            <form class="chat-input-row" id="coachChatForm">
+              <input class="input" type="text" id="coachChatInput" placeholder="Ask for a critique, daily adjustment, or discipline reset..." required />
+              <button class="btn btn-primary" type="submit">Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: SETTINGS -->
+      <section class="view" id="view-settings">
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Profile &amp; Daily Targets</h2>
+                <p class="card-sub">Customize your personal benchmarks</p>
+              </div>
+            </div>
+            <form id="settingsForm" class="stack-form">
+              <label class="field-label" for="settingName">Display Name</label>
+              <input class="input" id="settingName" type="text" />
+
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label" for="settingCalories">Calorie Target (kcal)</label>
+                  <input class="input" id="settingCalories" type="number" min="800" max="6000" />
+                </div>
+                <div>
+                  <label class="field-label" for="settingProtein">Protein Target (g)</label>
+                  <input class="input" id="settingProtein" type="number" min="30" max="400" />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div>
+                  <label class="field-label" for="settingCarbs">Carbs Target (g)</label>
+                  <input class="input" id="settingCarbs" type="number" min="20" max="600" />
+                </div>
+                <div>
+                  <label class="field-label" for="settingFat">Fat Target (g)</label>
+                  <input class="input" id="settingFat" type="number" min="15" max="250" />
+                </div>
+              </div>
+
+              <button class="btn btn-primary" type="submit">Save Profile &amp; Targets</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Optional Live AI Coach (BYOK)</h2>
+                <p class="card-sub">Stored only in your browser's localStorage. Leave blank to use the built-in offline coach.</p>
+              </div>
+            </div>
+            <form id="aiKeyForm" class="stack-form">
+              <label class="field-label" for="settingAiEndpoint">OpenAI-Compatible Chat Completions Endpoint</label>
+              <input class="input" id="settingAiEndpoint" type="url" placeholder="https://api.openai.com/v1/chat/completions" />
+
+              <label class="field-label" for="settingAiModel">Model Name</label>
+              <input class="input" id="settingAiModel" type="text" placeholder="gpt-4o-mini" />
+
+              <label class="field-label" for="settingAiKey">API Key (Optional)</label>
+              <input class="input" id="settingAiKey" type="password" placeholder="sk-..." />
+
+              <button class="btn btn-secondary" type="submit">Save AI Settings</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Backup &amp; Data Ownership</h2>
+                <p class="card-sub">Everything lives privately in this browser. Export anytime.</p>
+              </div>
+            </div>
+            <div class="backup-actions">
+              <button class="btn btn-primary" id="exportJsonBtn">Export JSON Backup</button>
+              <label class="btn btn-secondary file-btn">
+                Import JSON Backup
+                <input type="file" id="importJsonInput" accept="application/json" hidden />
+              </label>
+              <button class="btn btn-ghost" id="loadDemoDataBtn">Load Sample Starter Pack</button>
+              <button class="btn btn-danger" id="clearAllDataBtn">Start Completely Blank</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Reusable Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal</h3>
+        <button class="icon-close" id="modalCloseBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
