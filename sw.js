@@ -1,4 +1,4 @@
-const CACHE_NAME = "sololevelling-v1";
+const CACHE_NAME = "sololevelling-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,8 +6,11 @@ const ASSETS = [
   "./app.js",
   "./manifest.webmanifest",
   "./icons/apple-touch-icon.png",
+  "./icons/apple-touch-icon.png?v=2",
   "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./icons/icon-192.png?v=2",
+  "./icons/icon-512.png",
+  "./icons/icon-512.png?v=2"
 ];
 
 self.addEventListener("install", (event) => {

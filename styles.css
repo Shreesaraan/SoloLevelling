@@ -88,20 +88,23 @@ button {
 }
 
 .brand-mark {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 11px;
-  background: linear-gradient(135deg, var(--accent), var(--cyan));
-  color: #04120d;
+  background: #05070d;
+  border: 1px solid rgba(99, 102, 241, 0.45);
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  box-shadow: 0 0 24px rgba(16, 185, 129, 0.28);
+  overflow: hidden;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.25);
 }
 
-.brand-mark svg {
-  width: 21px;
-  height: 21px;
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .brand-name {
@@ -755,6 +758,70 @@ textarea.input {
 .icon-btn:hover {
   color: var(--rose);
   background: rgba(255, 255, 255, 0.05);
+}
+
+/* Water Glass Multi-Checkboxes */
+.subchecks-wrap {
+  margin-top: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.subchecks-progress {
+  font-size: 11.5px;
+  color: var(--cyan);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.subchecks-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.glass-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.glass-chip:hover {
+  border-color: var(--cyan);
+  color: var(--text);
+}
+
+.glass-chip.checked {
+  background: var(--cyan-soft);
+  border-color: rgba(34, 211, 238, 0.5);
+  color: #cffafe;
+}
+
+.glass-box {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border-strong);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.glass-chip.checked .glass-box {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #04131a;
 }
 
 /* Habit Checklist */

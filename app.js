@@ -1,7 +1,8 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "critique_personal_os_v1";
+  const STORAGE_KEY = "sololevelling_os_v2";
+  const SLOT_ORDER = ["Morning", "Afternoon", "Evening", "Night", "Others"];
 
   const LEVELS = [
     { level: 1, name: "Initiate", minXp: 0 },
@@ -44,16 +45,11 @@
 
   function buildDemoState() {
     const today = localDateKey();
-    const y1 = shiftDateKey(1);
-    const y2 = shiftDateKey(2);
-    const y3 = shiftDateKey(3);
-    const y4 = shiftDateKey(4);
-    const y5 = shiftDateKey(5);
 
     return {
       profile: {
         name: "You",
-        xp: 420,
+        xp: 0,
         calorieTarget: 2200,
         proteinTarget: 150,
         carbsTarget: 220,
@@ -66,87 +62,223 @@
       },
       habits: [
         {
-          id: "h_water",
-          title: "Hydrate 500ml + Sunlight within 20m",
+          id: "h_wakeup",
+          title: "Wake up before 6",
           category: "Mindset",
           slot: "Morning",
-          xp: 25,
-          why: "Anchors circadian rhythm and prevents morning brain fog.",
-          logs: { [y5]: true, [y4]: true, [y3]: true, [y2]: true, [y1]: true }
+          xp: 30,
+          why: "Win the first hour of the day before distractions start.",
+          logs: {}
         },
         {
-          id: "h_deepwork",
-          title: "45m Zero-Phone Deep Work Block",
-          category: "Focus",
+          id: "h_water_500",
+          title: "Drink 500 ml water",
+          category: "Nutrition",
+          slot: "Morning",
+          xp: 15,
+          why: "Rehydrates immediately after sleep and sharpens alertness.",
+          logs: {}
+        },
+        {
+          id: "h_run",
+          title: "Run",
+          category: "Fitness",
           slot: "Morning",
           xp: 40,
-          why: "Protects peak cognitive hours before reactive messages steal attention.",
-          logs: { [y4]: true, [y3]: true, [y2]: true, [y1]: true }
+          why: "Builds aerobic engine, stamina, and mental toughness.",
+          logs: {}
         },
         {
-          id: "h_train",
-          title: "Strength Training or 8,000 Steps",
+          id: "h_exercise",
+          title: "Exercise",
           category: "Fitness",
-          slot: "Afternoon",
-          xp: 45,
-          why: "Compounds metabolic health, posture, and stress resilience.",
-          logs: { [y5]: true, [y3]: true, [y2]: true, [y1]: true }
+          slot: "Evening",
+          xp: 40,
+          why: "Strength and conditioning compound physical resilience.",
+          logs: {}
         },
         {
-          id: "h_protein",
-          title: "Hit Daily Protein Target",
-          category: "Nutrition",
-          slot: "Evening",
-          xp: 30,
-          why: "Supports recovery and keeps late-night cravings flat.",
-          logs: { [y5]: true, [y4]: true, [y1]: true }
+          id: "h_read",
+          title: "Read",
+          category: "Mindset",
+          slot: "Night",
+          xp: 25,
+          why: "Daily knowledge intake compounds clarity and focus.",
+          logs: {}
         },
         {
-          id: "h_shutdown",
-          title: "Phone Out of Bedroom + Next-Day Plan",
-          category: "Social",
-          slot: "Evening",
+          id: "h_bed11",
+          title: "Bed before 11",
+          category: "Mindset",
+          slot: "Night",
           xp: 30,
-          why: "Protects deep sleep and eliminates morning decision fatigue.",
-          logs: { [y3]: true, [y2]: true, [y1]: true }
+          why: "Protects deep recovery so 6 AM wake-up stays effortless.",
+          logs: {}
+        },
+        {
+          id: "h_nomobile",
+          title: "No mobile after 10:30",
+          category: "Focus",
+          slot: "Night",
+          xp: 30,
+          why: "Cuts blue light and late-night scrolling before sleep.",
+          logs: {}
+        },
+        {
+          id: "h_screentime",
+          title: "Mobile Screen time less than 4 hrs",
+          category: "Focus",
+          slot: "Others",
+          xp: 35,
+          why: "Reclaims hours of attention for real-life leveling.",
+          logs: {}
+        },
+        {
+          id: "h_steps",
+          title: "10000 steps",
+          category: "Fitness",
+          slot: "Others",
+          xp: 35,
+          why: "Maintains high baseline daily movement and energy burn.",
+          logs: {}
         }
       ],
       planByDate: {
         [today]: [
           {
-            id: "p_1",
+            id: "p_wake",
             slot: "Morning",
-            title: "10m Mobility + Posture Reset",
-            why: "Opens thoracic spine and sets upright presence before desk work.",
-            category: "Fitness",
-            xp: 20,
+            title: "Wake up before 6",
+            why: "Starts the day ahead of schedule with zero snooze.",
+            category: "Mindset",
+            xp: 30,
             done: false
           },
           {
-            id: "p_2",
+            id: "p_water_am",
             slot: "Morning",
-            title: "Ship #1 Priority Task Before Noon",
-            why: "Winning the hardest deliverable early makes the rest of the day effortless.",
+            title: "Drink 500 ml water",
+            why: "Clears morning fog and kickstarts hydration.",
+            category: "Nutrition",
+            xp: 15,
+            done: false
+          },
+          {
+            id: "p_meal1",
+            slot: "Morning",
+            title: "Meal 1",
+            why: "Clean morning fuel for energy and training.",
+            category: "Nutrition",
+            xp: 15,
+            done: false
+          },
+          {
+            id: "p_run",
+            slot: "Morning",
+            title: "Run",
+            why: "Morning cardio locks in momentum early.",
+            category: "Fitness",
+            xp: 40,
+            done: false
+          },
+          {
+            id: "p_meal2",
+            slot: "Afternoon",
+            title: "Meal 2",
+            why: "Balanced midday nutrition to prevent afternoon crash.",
+            category: "Nutrition",
+            xp: 15,
+            done: false
+          },
+          {
+            id: "p_meal3",
+            slot: "Evening",
+            title: "Meal 3",
+            why: "Fuel up cleanly for evening training.",
+            category: "Nutrition",
+            xp: 15,
+            done: false
+          },
+          {
+            id: "p_exercise",
+            slot: "Evening",
+            title: "Exercise",
+            why: "Strength and conditioning rep for daily progression.",
+            category: "Fitness",
+            xp: 40,
+            done: false
+          },
+          {
+            id: "p_meal4",
+            slot: "Night",
+            title: "Meal 4",
+            why: "Light, protein-rich dinner for overnight recovery.",
+            category: "Nutrition",
+            xp: 15,
+            done: false
+          },
+          {
+            id: "p_read",
+            slot: "Night",
+            title: "Read",
+            why: "Wind down off screens while sharpening your mind.",
+            category: "Mindset",
+            xp: 25,
+            done: false
+          },
+          {
+            id: "p_nomobile",
+            slot: "Night",
+            title: "No mobile after 10:30",
+            why: "Disconnect completely 30 minutes before sleep.",
+            category: "Focus",
+            xp: 30,
+            done: false
+          },
+          {
+            id: "p_bed11",
+            slot: "Night",
+            title: "Bed before 11",
+            why: "Non-negotiable sleep window to hit tomorrow's 6 AM alarm.",
+            category: "Mindset",
+            xp: 30,
+            done: false
+          },
+          {
+            id: "p_water_2hr",
+            slot: "Others",
+            title: "Water reminder every 2 hr",
+            why: "Steady hydration every 2 hours keeps focus and stamina steady.",
+            category: "Nutrition",
+            xp: 40,
+            done: false,
+            subchecks: [
+              { id: "g1", label: "Glass 1 • 6 AM", done: false },
+              { id: "g2", label: "Glass 2 • 8 AM", done: false },
+              { id: "g3", label: "Glass 3 • 10 AM", done: false },
+              { id: "g4", label: "Glass 4 • 12 PM", done: false },
+              { id: "g5", label: "Glass 5 • 2 PM", done: false },
+              { id: "g6", label: "Glass 6 • 4 PM", done: false },
+              { id: "g7", label: "Glass 7 • 6 PM", done: false },
+              { id: "g8", label: "Glass 8 • 8 PM", done: false }
+            ]
+          },
+          {
+            id: "p_screentime",
+            slot: "Others",
+            title: "Mobile Screen time less than 4 hrs",
+            why: "Keeps attention on real-world quests instead of feeds.",
             category: "Focus",
             xp: 35,
             done: false
           },
           {
-            id: "p_3",
-            slot: "Afternoon",
-            title: "15m Walk Without Audio After Lunch",
-            why: "Blunts glucose spike and clears mental residue between work blocks.",
-            category: "Mindset",
-            xp: 20,
-            done: false
-          },
-          {
-            id: "p_4",
-            slot: "Evening",
-            title: "Evening Critique & Screen Cutoff",
-            why: "Converts daily friction into tomorrow's adjustment.",
-            category: "Mindset",
-            xp: 25,
+            id: "p_steps",
+            slot: "Others",
+            title: "10000 steps",
+            why: "Daily baseline activity target.",
+            category: "Fitness",
+            xp: 35,
             done: false
           }
         ]
@@ -154,28 +286,28 @@
       goals: [
         {
           id: "g_1",
-          title: "Build 90-Day Unbreakable Consistency",
+          title: "30-Day SoloLevelling Protocol",
           category: "Mindset",
-          targetDate: shiftDateKey(-60),
+          targetDate: shiftDateKey(-30),
           milestones: [
-            { id: "m_1", text: "Complete first 7-day habit streak", done: true },
-            { id: "m_2", text: "Log 20 deep focus blocks", done: false },
+            { id: "m_1", text: "7 consecutive days waking up before 6 AM", done: false },
+            { id: "m_2", text: "7 consecutive days under 4 hrs screen time", done: false },
             { id: "m_3", text: "Reach Level 5 (Vanguard)", done: false }
           ]
         },
         {
           id: "g_2",
-          title: "Recomposition: Lean & Strong",
+          title: "10,000 Steps & Daily Training",
           category: "Fitness",
-          targetDate: shiftDateKey(-90),
+          targetDate: shiftDateKey(-60),
           milestones: [
-            { id: "m_4", text: "4 strength sessions per week for 4 weeks", done: false },
-            { id: "m_5", text: "Hit protein target 80% of days", done: false },
-            { id: "m_6", text: "Zero skipped posture check-ins", done: false }
+            { id: "m_4", text: "Hit 10,000 steps for 14 days", done: false },
+            { id: "m_5", text: "Complete 20 morning runs", done: false },
+            { id: "m_6", text: "Hit 8 glasses of water for 14 days", done: false }
           ]
         }
       ],
-      focusByDate: { [y1]: 50 },
+      focusByDate: {},
       detoxLogs: [],
       mealsByDate: {},
       workouts: [],
@@ -184,7 +316,7 @@
       coachMessages: [
         {
           role: "coach",
-          text: "Welcome to SoloLevelling. Your data stays 100% private in your browser. Complete today's morning protocol first, or ask me for a direct critique of your current streaks and blind spots."
+          text: "System initialized at Level 1 (0 XP). Your daily protocol is loaded across Morning, Afternoon, Evening, Night, and Others. Check off your first morning quest to begin."
         }
       ]
     };
@@ -311,7 +443,10 @@
         state.planByDate[today] = state.planByDate[lastKey].map((item) => ({
           ...item,
           id: uid("p"),
-          done: false
+          done: false,
+          subchecks: Array.isArray(item.subchecks)
+            ? item.subchecks.map((sc) => ({ ...sc, done: false }))
+            : undefined
         }));
         saveState();
       } else {
@@ -407,7 +542,7 @@
           <div>
             <label class="field-label">Preferred Slot</label>
             <select class="input" name="slot">
-              ${["Morning", "Afternoon", "Evening"]
+              ${SLOT_ORDER
                 .map((s) => `<option value="${s}" ${existing?.slot === s ? "selected" : ""}>${s}</option>`)
                 .join("")}
             </select>
@@ -464,9 +599,7 @@
           <div>
             <label class="field-label">Time Block</label>
             <select class="input" name="slot">
-              <option value="Morning">Morning</option>
-              <option value="Afternoon">Afternoon</option>
-              <option value="Evening">Evening</option>
+              ${SLOT_ORDER.map((s) => `<option value="${s}">${s}</option>`).join("")}
             </select>
           </div>
           <div>
@@ -738,8 +871,32 @@
     const plan = getTodayPlan();
     const item = plan.find((p) => p.id === planId);
     if (!item) return;
-    item.done = !item.done;
-    addXp(item.done ? item.xp : -item.xp, item.done ? item.title : null);
+    if (Array.isArray(item.subchecks) && item.subchecks.length) {
+      const targetDone = !item.done;
+      const prevChecked = item.subchecks.filter((s) => s.done).length;
+      item.subchecks.forEach((s) => {
+        s.done = targetDone;
+      });
+      item.done = targetDone;
+      const delta = (targetDone ? item.subchecks.length - prevChecked : -prevChecked) * 5;
+      if (delta !== 0) addXp(delta, targetDone ? `${item.title} completed` : null);
+    } else {
+      item.done = !item.done;
+      addXp(item.done ? item.xp : -item.xp, item.done ? item.title : null);
+    }
+    saveState();
+    renderAll();
+  }
+
+  function toggleSubcheck(planId, subId) {
+    const plan = getTodayPlan();
+    const item = plan.find((p) => p.id === planId);
+    if (!item || !Array.isArray(item.subchecks)) return;
+    const sub = item.subchecks.find((s) => s.id === subId);
+    if (!sub) return;
+    sub.done = !sub.done;
+    item.done = item.subchecks.every((s) => s.done);
+    addXp(sub.done ? 5 : -5, sub.done ? `${sub.label} logged` : null);
     saveState();
     renderAll();
   }
@@ -1097,7 +1254,7 @@
 
     // Timeline Slots
     const timelineEl = document.getElementById("timelineContainer");
-    const slots = ["Morning", "Afternoon", "Evening"];
+    const slots = SLOT_ORDER;
     timelineEl.innerHTML = slots
       .map((slot) => {
         const items = plan.filter((p) => p.slot === slot);
@@ -1112,8 +1269,28 @@
               ${
                 items.length
                   ? items
-                      .map(
-                        (item) => `
+                      .map((item) => {
+                        const subHtml =
+                          Array.isArray(item.subchecks) && item.subchecks.length
+                            ? `
+                              <div class="subchecks-wrap">
+                                <div class="subchecks-progress">${item.subchecks.filter((s) => s.done).length}/${item.subchecks.length} glasses logged</div>
+                                <div class="subchecks-grid">
+                                  ${item.subchecks
+                                    .map(
+                                      (sc) => `
+                                    <button type="button" class="glass-chip ${sc.done ? "checked" : ""}" data-toggle-subcheck="${item.id}:${sc.id}">
+                                      <span class="glass-box">${sc.done ? "&#10003;" : ""}</span>
+                                      <span>${escapeHtml(sc.label)}</span>
+                                    </button>
+                                  `
+                                    )
+                                    .join("")}
+                                </div>
+                              </div>
+                            `
+                            : "";
+                        return `
                   <div class="plan-item ${item.done ? "done" : ""}">
                     <button class="check-btn ${item.done ? "checked" : ""}" data-toggle-plan="${item.id}" aria-label="Toggle ${escapeHtml(item.title)}">
                       ${item.done ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>' : ""}
@@ -1124,14 +1301,15 @@
                         <button class="icon-btn" data-delete-plan="${item.id}" title="Remove">&times;</button>
                       </div>
                       <div class="plan-why"><strong>Why this matters:</strong> ${escapeHtml(item.why)}</div>
+                      ${subHtml}
                       <div class="plan-meta">
                         <span class="tag tag-${escapeHtml(item.category)}">${escapeHtml(item.category)}</span>
                         <span class="xp-pill">+${item.xp} XP</span>
                       </div>
                     </div>
                   </div>
-                `
-                      )
+                `;
+                      })
                       .join("")
                   : `<div class="empty-state">No ${slot.toLowerCase()} slots scheduled.</div>`
               }
@@ -1523,6 +1701,12 @@
 
       const togglePlan = e.target.closest("[data-toggle-plan]");
       if (togglePlan) return togglePlanItem(togglePlan.dataset.togglePlan);
+
+      const toggleSub = e.target.closest("[data-toggle-subcheck]");
+      if (toggleSub) {
+        const [planId, subId] = toggleSub.dataset.toggleSubcheck.split(":");
+        return toggleSubcheck(planId, subId);
+      }
 
       const delPlan = e.target.closest("[data-delete-plan]");
       if (delPlan) return deletePlanItem(delPlan.dataset.deletePlan);
