@@ -185,7 +185,7 @@
         {
           id: "q_steps",
           slot: "Others",
-          title: "10000 steps",
+          title: "10,000 steps",
           why: "Maintains high baseline daily movement and energy burn.",
           category: "Fitness",
           xp: 35,
