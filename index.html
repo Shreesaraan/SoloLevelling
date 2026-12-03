@@ -11,9 +11,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SoloLevelling" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=2" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=3" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=3" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -22,7 +22,7 @@
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <img src="./icons/icon-192.png?v=2" alt="SoloLevelling Logo" class="brand-logo-img" />
+          <img src="./icons/icon-192.png?v=3" alt="SoloLevelling Logo" class="brand-logo-img" />
         </div>
         <div>
           <div class="brand-name">SOLOLEVELLING</div>
@@ -52,7 +52,7 @@
         </button>
         <button class="nav-item" data-view="habits">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-          <span>Habits &amp; Streaks</span>
+          <span>Streaks &amp; Heatmaps</span>
         </button>
         <button class="nav-item" data-view="goals">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
@@ -65,10 +65,6 @@
         <button class="nav-item" data-view="body">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>
           <span>Body &amp; Fuel</span>
-        </button>
-        <button class="nav-item" data-view="coach">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-          <span>AI Coach &amp; Critique</span>
         </button>
         <button class="nav-item" data-view="settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
@@ -98,8 +94,7 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <button class="btn btn-ghost" id="openQuickCheckinBtn">Evening Critique</button>
-          <button class="btn btn-primary" id="quickAddHabitBtn">+ New Habit</button>
+          <button class="btn btn-primary" id="quickAddHabitBtn">+ New Quest</button>
         </div>
       </header>
 
@@ -120,10 +115,9 @@
             </div>
             <div class="ring-details">
               <div class="greeting-line" id="heroGreeting">Stay locked in.</div>
-              <p class="muted-copy" id="heroCritiqueSummary">Complete your morning protocol to build early momentum.</p>
+              <p class="muted-copy" id="heroCritiqueSummary">Complete your morning quests to begin leveling up.</p>
               <div class="hero-pills">
-                <span class="stat-pill"><strong id="heroHabitsDone">0/0</strong> Habits</span>
-                <span class="stat-pill"><strong id="heroTasksDone">0/0</strong> Plan Slots</span>
+                <span class="stat-pill"><strong id="heroTasksDone">0/0</strong> Quests Done</span>
                 <span class="stat-pill"><strong id="heroFocusMins">0m</strong> Focus</span>
               </div>
             </div>
@@ -163,26 +157,14 @@
                 <p class="card-sub">Morning, Afternoon, Evening, Night &amp; Others</p>
               </div>
               <div class="header-actions">
-                <button class="btn btn-sm btn-ghost" id="regenPlanBtn">Refresh AI Plan</button>
                 <button class="btn btn-sm btn-secondary" id="addPlanTaskBtn">+ Add Slot</button>
               </div>
             </div>
             <div class="timeline-slots" id="timelineContainer"></div>
           </div>
 
-          <!-- Right Column: Today's Habits + 7-Day Activity + Goals -->
+          <!-- Right Column: 7-Day Pulse + Top Streaks + Active Goals -->
           <div class="stack-col">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2>Today's Core Habits</h2>
-                  <p class="card-sub">Tap to log completion and earn XP</p>
-                </div>
-                <button class="btn btn-sm btn-ghost" data-jump="habits">Manage</button>
-              </div>
-              <div class="habit-checklist" id="dashboardHabitsList"></div>
-            </div>
-
             <div class="card">
               <div class="card-header">
                 <div>
@@ -191,6 +173,17 @@
                 </div>
               </div>
               <div class="pulse-chart" id="weeklyPulseChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Active Streaks</h2>
+                  <p class="card-sub">Synced automatically from your protocol check-ins</p>
+                </div>
+                <button class="btn btn-sm btn-ghost" data-jump="habits">Heatmaps</button>
+              </div>
+              <div class="habit-checklist" id="dashboardHabitsList"></div>
             </div>
 
             <div class="card">
@@ -207,16 +200,16 @@
         </div>
       </section>
 
-      <!-- VIEW: HABITS -->
+      <!-- VIEW: HABITS / STREAKS & HEATMAPS -->
       <section class="view" id="view-habits">
         <div class="card">
           <div class="card-header">
             <div>
-              <h2>Habit Arsenal &amp; 28-Day Heatmap</h2>
-              <p class="card-sub">Build non-negotiable daily reps across Mindset, Fitness, Focus, Nutrition &amp; Social</p>
+              <h2>Streaks &amp; 28-Day Heatmaps</h2>
+              <p class="card-sub">Every protocol quest automatically builds its streak and 28-day heatmap here</p>
             </div>
             <div class="header-actions">
-              <select class="input select-sm" id="habitCategoryFilter" aria-label="Filter habits by category">
+              <select class="input select-sm" id="habitCategoryFilter" aria-label="Filter quests by category">
                 <option value="all">All Categories</option>
                 <option value="Mindset">Mindset</option>
                 <option value="Fitness">Fitness</option>
@@ -224,7 +217,7 @@
                 <option value="Nutrition">Nutrition</option>
                 <option value="Social">Social</option>
               </select>
-              <button class="btn btn-primary btn-sm" id="addHabitViewBtn">+ Create Habit</button>
+              <button class="btn btn-primary btn-sm" id="addHabitViewBtn">+ New Quest</button>
             </div>
           </div>
           <div class="habits-grid" id="habitsFullList"></div>
@@ -334,72 +327,16 @@
             <div class="log-list" id="mealsList"></div>
           </div>
 
-          <!-- Workouts & Posture Check -->
-          <div class="stack-col">
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2>Workout &amp; Sets Logger</h2>
-                  <p class="card-sub">Log lifts, reps, cardio, and strength progression</p>
-                </div>
-                <button class="btn btn-sm btn-primary" id="addWorkoutBtn">+ Log Workout</button>
-              </div>
-              <div class="log-list" id="workoutsList"></div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div>
-                  <h2>Posture &amp; Energy Self-Check</h2>
-                  <p class="card-sub">Quick physical presence audit</p>
-                </div>
-              </div>
-              <form id="postureCheckForm" class="stack-form">
-                <div class="form-row-2">
-                  <div>
-                    <label class="field-label" for="postureScoreInput">Posture Alignment (1-10)</label>
-                    <input class="input" type="number" id="postureScoreInput" min="1" max="10" value="7" />
-                  </div>
-                  <div>
-                    <label class="field-label" for="energyScoreInput">Physical Energy (1-10)</label>
-                    <input class="input" type="number" id="energyScoreInput" min="1" max="10" value="7" />
-                  </div>
-                </div>
-                <input class="input" type="text" id="postureNoteInput" placeholder="e.g., Shoulders rolled back, neck stacked, hydrated 2L" />
-                <button class="btn btn-secondary btn-sm" type="submit">Save Presence Audit (+15 XP)</button>
-              </form>
-              <div class="log-list" id="postureLogsList"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- VIEW: AI COACH & CRITIQUE -->
-      <section class="view" id="view-coach">
-        <div class="coach-layout">
+          <!-- Workouts -->
           <div class="card">
             <div class="card-header">
               <div>
-                <h2>Live Critique Engine</h2>
-                <p class="card-sub">Honest audit generated from your real habits, streaks, focus &amp; fuel logs</p>
+                <h2>Workout &amp; Sets Logger</h2>
+                <p class="card-sub">Log lifts, reps, cardio, and strength progression</p>
               </div>
-              <button class="btn btn-sm btn-primary" id="runAuditBtn">Run Fresh Audit</button>
+              <button class="btn btn-sm btn-primary" id="addWorkoutBtn">+ Log Workout</button>
             </div>
-            <div class="audit-panel" id="coachAuditPanel"></div>
-          </div>
-
-          <div class="card coach-chat-card">
-            <div class="card-header">
-              <div>
-                <h2>Personal Coach Chat</h2>
-                <p class="card-sub" id="coachModeBadge">Mode: Offline Smart Coach (or add API key in Settings)</p>
-              </div>
-            </div>
-            <div class="chat-messages" id="coachChatMessages"></div>
-            <form class="chat-input-row" id="coachChatForm">
-              <input class="input" type="text" id="coachChatInput" placeholder="Ask for a critique, daily adjustment, or discipline reset..." required />
-              <button class="btn btn-primary" type="submit">Send</button>
-            </form>
+            <div class="log-list" id="workoutsList"></div>
           </div>
         </div>
       </section>
@@ -447,27 +384,6 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h2>Optional Live AI Coach (BYOK)</h2>
-                <p class="card-sub">Stored only in your browser's localStorage. Leave blank to use the built-in offline coach.</p>
-              </div>
-            </div>
-            <form id="aiKeyForm" class="stack-form">
-              <label class="field-label" for="settingAiEndpoint">OpenAI-Compatible Chat Completions Endpoint</label>
-              <input class="input" id="settingAiEndpoint" type="url" placeholder="https://api.openai.com/v1/chat/completions" />
-
-              <label class="field-label" for="settingAiModel">Model Name</label>
-              <input class="input" id="settingAiModel" type="text" placeholder="gpt-4o-mini" />
-
-              <label class="field-label" for="settingAiKey">API Key (Optional)</label>
-              <input class="input" id="settingAiKey" type="password" placeholder="sk-..." />
-
-              <button class="btn btn-secondary" type="submit">Save AI Settings</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
                 <h2>Backup &amp; Data Ownership</h2>
                 <p class="card-sub">Everything lives privately in this browser. Export anytime.</p>
               </div>
@@ -478,7 +394,7 @@
                 Import JSON Backup
                 <input type="file" id="importJsonInput" accept="application/json" hidden />
               </label>
-              <button class="btn btn-ghost" id="loadDemoDataBtn">Load Sample Starter Pack</button>
+              <button class="btn btn-ghost" id="loadDemoDataBtn">Reset to Starter Pack (0%)</button>
               <button class="btn btn-danger" id="clearAllDataBtn">Start Completely Blank</button>
             </div>
           </div>
