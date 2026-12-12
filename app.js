@@ -4,8 +4,8 @@
   const STORAGE_KEY = "sololevelling_os_v3";
   const SLOT_ORDER = ["Morning", "Afternoon", "Evening", "Night", "Others"];
 
-  const RANK_TIERS = ["Initiate", "Contender", "Disciplined", "Operator", "Vanguard", "Relentless", "Architect", "Exemplar", "Sovereign", "Apex"];
-  const ROMAN_LEVELS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+  const RANK_TIERS = ["Initiate", "Contender", "Disciplined", "Operator", "Vanguard", "Relentless", "Architect", "Exemplar", "Sovereign", "Apex", "Mythic", "Ascendant", "Paragon", "Transcendent", "Eternal", "Celestial", "Overlord", "Legendary", "S-Rank", "Monarch"];
+  const ROMAN_LEVELS = ["I", "II", "III", "IV", "V"];
   const LEVELS = Array.from({ length: 100 }, (_, index) => {
     const level = index + 1;
     let minXp;
@@ -17,12 +17,12 @@
     }
     return {
       level,
-      name: `${RANK_TIERS[Math.floor(index / 10)]} ${ROMAN_LEVELS[index % 10]}`,
+      name: `${RANK_TIERS[Math.floor(index / 5)]} ${ROMAN_LEVELS[index % 5]}`,
       minXp
     };
   });
 
-  const STREAK_MILESTONES = [
+  const DEFAULT_STREAK_MILESTONES = [
     { days: 1, label: "1 day" },
     { days: 7, label: "1 week" },
     { days: 14, label: "2 weeks" },
@@ -31,6 +31,11 @@
     { days: 90, label: "3 months" },
     { days: 180, label: "6 months" },
     { days: 365, label: "1 year" }
+  ];
+  const DEFAULT_RUN_GOALS = { "5K": "00:20:00", "10K": "00:45:00", "21.1K": "02:00:00", "42.2K": "04:30:00" };
+  const STANDARD_RACE_DISTANCES = [
+    { label: "5K", km: 5 }, { label: "6K", km: 6 }, { label: "10K", km: 10 },
+    { label: "21.1K", km: 21.1 }, { label: "42.2K", km: 42.2 }, { label: "6 miles", km: 9.66 }
   ];
 
   function localDateKey(d = new Date()) {
@@ -392,8 +397,16 @@
       workouts: [],
       books: [],
       journalEntries: [],
-      brainstorms: [],
       todoItems: [],
+      runs: [],
+      races: [],
+      raceDistances: [],
+      upcomingRaces: [],
+      runGoals: { ...DEFAULT_RUN_GOALS },
+      runSummaryAdjustments: { runCount: 0, distanceKm: 0, seconds: 0, raceCount: 0 },
+      gears: [],
+      gearMileageAdjustments: {},
+      streakMilestones: DEFAULT_STREAK_MILESTONES.map((item) => ({ ...item })),
       workoutPlan: buildDefaultWorkoutPlan()
     };
   }
@@ -417,8 +430,16 @@
       workouts: [],
       books: [],
       journalEntries: [],
-      brainstorms: [],
       todoItems: [],
+      runs: [],
+      races: [],
+      raceDistances: [],
+      upcomingRaces: [],
+      runGoals: { ...DEFAULT_RUN_GOALS },
+      runSummaryAdjustments: { runCount: 0, distanceKm: 0, seconds: 0, raceCount: 0 },
+      gears: [],
+      gearMileageAdjustments: {},
+      streakMilestones: DEFAULT_STREAK_MILESTONES.map((item) => ({ ...item })),
       workoutPlan: buildDefaultWorkoutPlan()
     };
   }
@@ -437,9 +458,10 @@
     const base = buildBlankState();
     const normalized = { ...base, ...s };
     delete normalized.programStartDate;
+    const { appIcon: _removedCustomIcon, ...savedProfile } = s.profile || {};
     return {
       ...normalized,
-      profile: { ...base.profile, ...(s.profile || {}) },
+      profile: { ...base.profile, ...savedProfile },
       quests: Array.isArray(s.quests) ? s.quests : [],
       goals: Array.isArray(s.goals) ? s.goals : [],
       focusByDate: s.focusByDate && typeof s.focusByDate === "object" ? s.focusByDate : {},
@@ -448,11 +470,33 @@
       workouts: Array.isArray(s.workouts) ? s.workouts : [],
       books: Array.isArray(s.books) ? s.books : [],
       journalEntries: Array.isArray(s.journalEntries) ? s.journalEntries : [],
-      brainstorms: Array.isArray(s.brainstorms) ? s.brainstorms : [],
       todoItems: Array.isArray(s.todoItems) ? s.todoItems.map((item) => {
         const status = ["todo", "inProgress", "done"].includes(item.status) ? item.status : (item.done ? "done" : "todo");
         return { ...item, status, done: status === "done" };
       }) : [],
+      runs: Array.isArray(s.runs) ? s.runs : [],
+      races: Array.isArray(s.races) ? s.races : [],
+      raceDistances: [...new Map([
+        ...(Array.isArray(s.raceDistances) ? s.raceDistances : []),
+        ...(Array.isArray(s.races) ? s.races.filter((race) => Number(race.distanceKm) > 0).map((race) => ({ label: race.distance, km: Number(race.distanceKm) })) : [])
+      ].filter((item) => String(item.label || "").trim() && Number(item.km) > 0
+        && !STANDARD_RACE_DISTANCES.some((standard) => standard.label.toLocaleLowerCase() === String(item.label).trim().toLocaleLowerCase()))
+        .map((item) => [String(item.label).trim(), { label: String(item.label).trim(), km: Number(item.km) }]))].map(([, item]) => item),
+      upcomingRaces: Array.isArray(s.upcomingRaces) ? s.upcomingRaces : [],
+      runGoals: { ...DEFAULT_RUN_GOALS, ...(s.runGoals || {}) },
+      runSummaryAdjustments: {
+        runCount: Number(s.runSummaryAdjustments?.runCount) || 0,
+        distanceKm: Number(s.runSummaryAdjustments?.distanceKm) || 0,
+        seconds: Number(s.runSummaryAdjustments?.seconds) || 0,
+        raceCount: Number(s.runSummaryAdjustments?.raceCount) || 0
+      },
+      gears: [...new Set([...(Array.isArray(s.gears) ? s.gears : []), ...(Array.isArray(s.runs) ? s.runs.map((run) => run.gear).filter(Boolean) : [])].map((gear) => String(gear).trim()).filter(Boolean))],
+      gearMileageAdjustments: s.gearMileageAdjustments && typeof s.gearMileageAdjustments === "object" && !Array.isArray(s.gearMileageAdjustments)
+        ? Object.fromEntries(Object.entries(s.gearMileageAdjustments).map(([gear, value]) => [gear, Number(value) || 0]))
+        : {},
+      streakMilestones: Array.isArray(s.streakMilestones) && s.streakMilestones.length
+        ? s.streakMilestones.filter((item) => Number(item.days) > 0 && String(item.label || "").trim()).map((item) => ({ days: Number(item.days), label: String(item.label).trim() })).sort((a, b) => a.days - b.days)
+        : base.streakMilestones,
       workoutPlan: Array.isArray(s.workoutPlan) ? s.workoutPlan : base.workoutPlan
     };
   }
@@ -637,12 +681,13 @@
   }
 
   function getStreakMilestones(daysToCover) {
-    const milestones = [...STREAK_MILESTONES];
+    const milestones = [...state.streakMilestones];
+    const existingDays = new Set(milestones.map((item) => item.days));
     const finalYear = Math.floor(daysToCover / 365) + 1;
     for (let year = 2; year <= finalYear; year++) {
-      milestones.push({ days: year * 365, label: `${year} years` });
+      if (!existingDays.has(year * 365)) milestones.push({ days: year * 365, label: `${year} years` });
     }
-    return milestones;
+    return milestones.sort((a, b) => a.days - b.days);
   }
 
   function getDayCompletionRate(dateKey) {
@@ -686,11 +731,11 @@
     focus: "Focus & Detox",
     nutrition: "Nutrition",
     workout: "Workout",
+    runs: "Run Tracker",
     books: "Books",
     journal: "Journal",
-    brainstorming: "Brainstorming",
     todo: "To-Do List",
-    settings: "Settings & Backup"
+    settings: "Settings"
   };
 
   function switchView(view) {
@@ -1442,6 +1487,12 @@
       <div class="avatar-upload-row">
         <label class="btn btn-secondary file-btn">Upload Your Image<input type="file" id="customAvatarUpload" accept="image/*" hidden /></label>
       </div>
+      ${state.profile.customAvatar ? `
+        <div class="custom-avatar-manage">
+          <label class="book-page-field">Uploaded character name<input class="input" id="customAvatarNameInput" maxlength="32" value="${escapeHtml(state.profile.customAvatarName || "My Image")}" /></label>
+          <div class="header-actions"><button class="btn btn-sm btn-secondary" type="button" id="renameCustomAvatarBtn">Rename</button><button class="btn btn-sm btn-danger" type="button" id="deleteCustomAvatarBtn">Delete Image</button></div>
+        </div>
+      ` : ""}
       `,
       (body, close) => {
         body.querySelectorAll("[data-select-avatar]").forEach((btn) => {
@@ -1459,6 +1510,20 @@
             saveState(); renderSidebarAndHeader(); close(); toast("Custom image selected");
           } catch (error) { toast(error.message); }
         });
+        body.querySelector("#renameCustomAvatarBtn")?.addEventListener("click", () => {
+          const name = body.querySelector("#customAvatarNameInput").value.trim();
+          if (!name) return toast("Enter a name for your image");
+          state.profile.customAvatarName = name;
+          saveState(); renderSidebarAndHeader(); toast("Character renamed");
+          showAvatarPickerModal();
+        });
+        body.querySelector("#deleteCustomAvatarBtn")?.addEventListener("click", () => {
+          delete state.profile.customAvatar;
+          delete state.profile.customAvatarName;
+          if (state.profile.avatar === "custom") state.profile.avatar = CHARACTERS[0].id;
+          saveState(); renderSidebarAndHeader(); toast("Uploaded image deleted");
+          showAvatarPickerModal();
+        });
       }
     );
   }
@@ -1468,7 +1533,7 @@
     const levelInfo = getLevelInfo(state.profile.xp);
     const bestStreak = state.quests.reduce((m, q) => Math.max(m, getQuestStreak(q)), 0);
     const lvl = levelInfo.current.level;
-    const rankTier = lvl >= 9 ? "apex" : lvl >= 6 ? "high" : lvl >= 3 ? "mid" : "low";
+    const rankTier = lvl >= 86 ? "apex" : lvl >= 51 ? "high" : lvl >= 26 ? "mid" : "low";
     const levelCard = document.getElementById("sidebarLevelCard");
     if (levelCard) levelCard.setAttribute("data-rank-tier", rankTier);
 
@@ -1485,16 +1550,6 @@
     }
     const heroAvatarName = document.getElementById("heroAvatarName");
     if (heroAvatarName) heroAvatarName.textContent = char.name;
-
-    const appIcon = state.profile.appIcon || "./icons/soloLevelling.jpeg?v=3";
-    const brandLogo = document.getElementById("brandLogoImg");
-    const appIconPreview = document.getElementById("appIconPreview");
-    if (brandLogo) brandLogo.src = appIcon;
-    if (appIconPreview) appIconPreview.src = appIcon;
-    document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((link) => {
-      link.href = appIcon;
-      link.type = appIcon.startsWith("data:image/jpeg") ? "image/jpeg" : "image/png";
-    });
 
     const bgUrl = VIEW_BG[currentView] || char.img;
     const pageBgEl = document.getElementById("pageBackdropImg");
@@ -1551,11 +1606,6 @@
     document.getElementById("resetProgressLabel").textContent = `Next goal: ${nextMilestone.label}`;
     document.getElementById("resetProgressPct").textContent = `${activeStreak} / ${nextMilestone.days} day${nextMilestone.days === 1 ? "" : "s"}`;
     document.getElementById("resetProgressFill").style.width = `${progressPct}%`;
-    document.getElementById("resetMilestones").innerHTML = streakMilestones.map((milestone) => {
-      const achieved = bestStreakRecord >= milestone.days;
-      return `<span class="streak-milestone ${achieved ? "achieved" : ""}">${escapeHtml(milestone.label)}</span>`;
-    }).join("");
-
     const doneCount = state.quests.filter((q) => q.logs && q.logs[today]).length;
     const skippedCount = state.quests.filter((q) => q.skipLogs && q.skipLogs[today]).length;
     const todoCount = Math.max(0, state.quests.length - doneCount - skippedCount);
@@ -2007,6 +2057,207 @@
       : emptyStateHtml("No workouts logged yet.");
   }
 
+  function runTimeSeconds(timeValue) {
+    if (typeof timeValue === "number") return Math.round(timeValue * 60);
+    const [hours = 0, minutes = 0, seconds = 0] = String(timeValue || "").split(":").map(Number);
+    return hours * 3600 + minutes * 60 + seconds;
+  }
+
+  function formatRunTime(totalSeconds) {
+    const seconds = Math.max(0, Math.round(Number(totalSeconds) || 0));
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remainder = seconds % 60;
+    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+  }
+
+  function formatRunPace(totalSeconds, distanceKm) {
+    const distance = Number(distanceKm);
+    if (!distance || !Number.isFinite(distance) || !totalSeconds) return "—";
+    const paceSeconds = Math.round(totalSeconds / distance);
+    return `${Math.floor(paceSeconds / 60)}:${String(paceSeconds % 60).padStart(2, "0")}/km`;
+  }
+
+  function raceDistanceKm(race) {
+    const custom = state.raceDistances.find((item) => item.label === race.distance);
+    if (custom) return custom.km;
+    if (Number(race.distanceKm) > 0) return Number(race.distanceKm);
+    return STANDARD_RACE_DISTANCES.find((item) => item.label === race.distance)?.km || 0;
+  }
+
+  function addGearRecord(name, initialMileage = 0) {
+    const cleanName = String(name || "").trim();
+    if (!cleanName) return { error: "Enter a gear name" };
+    const existing = state.gears.find((gear) => gear.toLocaleLowerCase() === cleanName.toLocaleLowerCase());
+    if (existing) return { error: `${existing} is already in your gear list` };
+    state.gears.push(cleanName);
+    state.gearMileageAdjustments[cleanName] = Math.max(0, Number(initialMileage) || 0);
+    return { gear: cleanName };
+  }
+
+  function renameGearRecord(oldName, newName) {
+    const cleanName = String(newName || "").trim();
+    if (!cleanName) return { error: "Enter a gear name" };
+    const duplicate = state.gears.find((gear) => gear.toLocaleLowerCase() === cleanName.toLocaleLowerCase() && gear !== oldName);
+    if (duplicate) return { error: `${duplicate} is already in your gear list` };
+    state.gears = state.gears.map((gear) => gear === oldName ? cleanName : gear);
+    if (Object.prototype.hasOwnProperty.call(state.gearMileageAdjustments, oldName)) {
+      state.gearMileageAdjustments[cleanName] = state.gearMileageAdjustments[oldName];
+      delete state.gearMileageAdjustments[oldName];
+    }
+    state.runs = state.runs.map((run) => run.gear === oldName ? { ...run, gear: cleanName } : run);
+    return { gear: cleanName };
+  }
+
+  function loggedMileageByGear() {
+    return state.runs.reduce((mileage, run) => {
+      const gear = String(run.gear || "").trim();
+      if (!gear) return mileage;
+      mileage[gear] = (mileage[gear] || 0) + (Number(run.distance) || 0);
+      return mileage;
+    }, {});
+  }
+
+  function runSummaryTotals() {
+    const adjustments = state.runSummaryAdjustments || {};
+    return {
+      runCount: Math.max(0, state.runs.length + (Number(adjustments.runCount) || 0)),
+      distanceKm: Math.max(0, state.runs.reduce((sum, run) => sum + (Number(run.distance) || 0), 0) + (Number(adjustments.distanceKm) || 0)),
+      seconds: Math.max(0, state.runs.reduce((sum, run) => sum + runTimeSeconds(run.duration ?? run.time), 0) + (Number(adjustments.seconds) || 0)),
+      raceCount: Math.max(0, state.races.length + (Number(adjustments.raceCount) || 0))
+    };
+  }
+
+  function bestAttemptForDistance(distanceLabel, month = null) {
+    const intervals = { "5K": [4.8, 5.2], "10K": [9.8, 10.2], "21.1K": [20.9, 21.3], "42.2K": [42, 42.4] };
+    const interval = intervals[distanceLabel];
+    if (!interval) return null;
+    const attempts = [
+      ...state.races.map((race) => ({
+        id: race.id,
+        date: race.date,
+        distanceKm: raceDistanceKm(race),
+        seconds: runTimeSeconds(race.time),
+        pace: race.pace || formatRunPace(runTimeSeconds(race.time), raceDistanceKm(race)).replace(/\/km$/, ""),
+        source: race.name || "Race"
+      })),
+      ...state.runs.map((run) => ({
+        id: run.id,
+        date: run.date,
+        distanceKm: Number(run.distance),
+        seconds: runTimeSeconds(run.duration ?? run.time),
+        pace: run.pace || formatRunPace(runTimeSeconds(run.duration ?? run.time), run.distance).replace(/\/km$/, ""),
+        source: `Daily run · ${run.date || "date not set"}`
+      }))
+    ].filter((attempt) => attempt.seconds > 0
+      && attempt.distanceKm >= interval[0] && attempt.distanceKm <= interval[1]
+      && (!month || attempt.date?.startsWith(month)));
+    return attempts.sort((a, b) => a.seconds - b.seconds)[0] || null;
+  }
+
+  function renderRunsView() {
+    const summary = runSummaryTotals();
+    document.getElementById("runSummary").innerHTML = `
+      <div class="run-stat"><span>Daily Runs</span><strong>${Math.round(summary.runCount)}</strong></div>
+      <div class="run-stat"><span>Total Distance</span><strong>${summary.distanceKm.toFixed(1)} km</strong></div>
+      <div class="run-stat"><span>Time Running</span><strong>${(summary.seconds / 3600).toFixed(1)} hr</strong></div>
+      <div class="run-stat"><span>Completed Races</span><strong>${Math.round(summary.raceCount)}</strong></div>
+    `;
+    document.getElementById("completedRaceCount").textContent = Math.round(summary.raceCount);
+
+    const goalDistances = ["5K", "10K", "21.1K", "42.2K"];
+    document.getElementById("runPersonalBests").innerHTML = `
+      <table class="run-summary-table"><thead><tr><th>Distance</th><th>Personal Best</th><th>Run / Race</th></tr></thead><tbody>
+        ${goalDistances.map((distance) => {
+          const best = bestAttemptForDistance(distance);
+          return `<tr><td>${distance}</td><td>${best ? formatRunTime(best.seconds) : "No PB yet"}</td><td>${best ? escapeHtml(best.source) : "—"}</td></tr>`;
+        }).join("")}
+      </tbody></table>
+    `;
+
+    const goalsForm = document.getElementById("runGoalsForm");
+    goalsForm.innerHTML = goalDistances.map((distance) => `
+      <label>${distance}<input class="input" name="${distance}" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{2}:[0-5][0-9]:[0-5][0-9]" placeholder="00:00:00" value="${escapeHtml(state.runGoals[distance] || "00:00:00")}" /></label>
+    `).join("") + `<button class="btn btn-sm btn-secondary" type="submit">Save Goals</button>`;
+
+    const monthSelect = document.getElementById("runMonthSelect");
+    const yearSelect = document.getElementById("runYearSelect");
+    const currentDate = new Date();
+    if (!monthSelect.dataset.initialized) {
+      monthSelect.value = String(currentDate.getMonth() + 1).padStart(2, "0");
+      monthSelect.dataset.initialized = "true";
+    }
+    const availableYears = new Set([currentDate.getFullYear()]);
+    [...state.runs, ...state.races].forEach((item) => {
+      const year = Number(String(item.date || "").slice(0, 4));
+      if (Number.isInteger(year) && year > 0) availableYears.add(year);
+    });
+    const selectedYear = yearSelect.value || String(currentDate.getFullYear());
+    yearSelect.innerHTML = [...availableYears].sort((a, b) => b - a).map((year) => `<option value="${year}">${year}</option>`).join("");
+    yearSelect.value = availableYears.has(Number(selectedYear)) ? selectedYear : String(currentDate.getFullYear());
+    const month = `${yearSelect.value}-${monthSelect.value}`;
+    const monthRuns = state.runs.filter((run) => run.date?.startsWith(month));
+    const monthDistance = monthRuns.reduce((sum, run) => sum + (Number(run.distance) || 0), 0);
+    const monthlyBestRows = goalDistances.map((distance) => {
+      const allTimeBest = bestAttemptForDistance(distance);
+      const monthlyBest = bestAttemptForDistance(distance, month);
+      const isPersonalBest = monthlyBest && allTimeBest && monthlyBest.seconds === allTimeBest.seconds;
+      return `<tr><td>${distance}</td><td>${isPersonalBest ? formatRunTime(monthlyBest.seconds) : "No PB this month"}</td><td>${isPersonalBest ? escapeHtml(monthlyBest.pace) : "—"}</td></tr>`;
+    }).join("");
+    document.getElementById("runMonthlySummary").innerHTML = `
+      <div class="run-month-total">${monthDistance.toFixed(1)} km across ${monthRuns.length} run${monthRuns.length === 1 ? "" : "s"}</div>
+      <table class="run-summary-table"><thead><tr><th>Distance</th><th>Monthly Best</th><th>Pace / km</th></tr></thead><tbody>${monthlyBestRows}</tbody></table>
+    `;
+
+    const loggedMileage = loggedMileageByGear();
+    const gearNames = [...new Set([...state.gears, ...Object.keys(loggedMileage)])].sort((a, b) => a.localeCompare(b));
+    document.getElementById("runGearMileage").innerHTML = gearNames.length
+      ? `<div class="gear-mileage-list">${gearNames.map((gear) => {
+        const mileage = Math.max(0, (loggedMileage[gear] || 0) + (Number(state.gearMileageAdjustments[gear]) || 0));
+        return `<div class="gear-mileage-item"><form class="gear-name-form" data-gear-name-form="${escapeHtml(gear)}"><input class="input" type="text" name="name" maxlength="80" required value="${escapeHtml(gear)}" aria-label="Gear name" /><button class="icon-btn" type="button" data-remove-gear="${escapeHtml(gear)}" aria-label="Remove ${escapeHtml(gear)}">&times;</button></form><form class="gear-mileage-form" data-gear-mileage-form="${escapeHtml(gear)}"><input class="input" type="number" name="mileage" min="0" max="1000000" step="0.1" value="${mileage.toFixed(1)}" aria-label="Mileage for ${escapeHtml(gear)} in kilometers" /><span>km</span><button class="btn btn-sm btn-secondary" type="submit">Save mileage</button></form></div>`;
+      }).join("")}</div>`
+      : emptyStateHtml("Add gear manually or log a run with gear to track mileage.");
+
+    const runs = [...state.runs].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    document.getElementById("runList").innerHTML = runs.length ? `
+      <table class="run-data-table"><thead><tr><th>Date</th><th>Run Type</th><th>Gear</th><th>Distance</th><th>Avg. Pace</th><th>Time</th><th>Comments</th><th></th></tr></thead><tbody>
+      ${runs.map((run) => `<tr><td>${escapeHtml(run.date)}</td><td>${escapeHtml(run.type)}</td><td>${escapeHtml(run.gear || "—")}</td><td>${Number(run.distance).toFixed(2)} km</td><td>${escapeHtml(run.pace || formatRunPace(runTimeSeconds(run.duration ?? run.time), run.distance))}</td><td>${formatRunTime(runTimeSeconds(run.duration ?? run.time))}</td><td>${escapeHtml(run.notes || "")}</td><td><button class="btn btn-sm btn-ghost" type="button" data-edit-run="${escapeHtml(run.id)}">Edit</button><button class="icon-btn" type="button" data-delete-run="${escapeHtml(run.id)}" aria-label="Delete run">&times;</button></td></tr>`).join("")}
+      </tbody></table>
+    ` : emptyStateHtml("No daily runs logged yet.");
+
+    const races = [...state.races].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    document.getElementById("raceList").innerHTML = races.length ? `
+      <table class="run-data-table race-data-table"><thead><tr><th>S.No</th><th>Date</th><th>Race Name</th><th>Location</th><th>Distance</th><th>Pace</th><th>Time Taken</th><th></th></tr></thead><tbody>
+      ${races.map((race, index) => `<tr><td>${index + 1}</td><td>${escapeHtml(race.date)}</td><td>${escapeHtml(race.name)}</td><td>${escapeHtml(race.location || "—")}</td><td>${escapeHtml(race.distance)}</td><td>${escapeHtml(race.pace || formatRunPace(runTimeSeconds(race.time), raceDistanceKm(race)))}</td><td>${formatRunTime(runTimeSeconds(race.time))}</td><td><button class="btn btn-sm btn-ghost" type="button" data-edit-race="${escapeHtml(race.id)}">Edit</button><button class="icon-btn" type="button" data-delete-race="${escapeHtml(race.id)}" aria-label="Delete race">&times;</button></td></tr>`).join("")}
+      </tbody></table>
+    ` : emptyStateHtml("No completed races recorded yet.");
+
+    const upcoming = [...state.upcomingRaces].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    document.getElementById("upcomingRaceList").innerHTML = upcoming.length ? upcoming.map((race) => `
+      <article class="upcoming-race-item"><div><strong>${escapeHtml(race.name)}</strong><small>${escapeHtml(race.distance)}${race.location ? ` · ${escapeHtml(race.location)}` : ""} · ${escapeHtml(race.date)}</small></div><div class="header-actions"><button class="btn btn-sm btn-ghost" type="button" data-log-upcoming-race="${escapeHtml(race.id)}">Log Result</button><button class="icon-btn" type="button" data-delete-upcoming-race="${escapeHtml(race.id)}" aria-label="Delete upcoming race">&times;</button></div></article>
+    `).join("") : emptyStateHtml("No upcoming races added.");
+
+    const runForm = document.getElementById("runForm");
+    const gearSelect = runForm.elements.gear;
+    const selectedGear = gearSelect.value;
+    const availableGears = [...new Set([...state.gears, ...state.runs.map((run) => run.gear).filter(Boolean)])].sort((a, b) => a.localeCompare(b));
+    gearSelect.innerHTML = `<option value="">Select gear</option>${availableGears.map((gear) => `<option value="${escapeHtml(gear)}">${escapeHtml(gear)}</option>`).join("")}<option value="__add_new__">＋ Add new gear…</option>`;
+    gearSelect.value = availableGears.includes(selectedGear) ? selectedGear : "";
+    gearSelect.dataset.previousGear = gearSelect.value;
+    if (!runForm.dataset.editId && !runForm.elements.date.value) runForm.elements.date.value = localDateKey();
+    const raceForm = document.getElementById("raceForm");
+    const raceDistanceSelect = raceForm.elements.distance;
+    const selectedRaceDistance = raceDistanceSelect.value;
+    const raceDistanceOptions = [...new Map([
+      ...STANDARD_RACE_DISTANCES,
+      ...state.raceDistances
+    ].map((item) => [item.label.toLocaleLowerCase(), item])).values()];
+    raceDistanceSelect.innerHTML = `${raceDistanceOptions.map((item) => `<option value="${escapeHtml(item.label)}">${escapeHtml(item.label)}</option>`).join("")}<option value="__add_distance__">＋ Add distance…</option>`;
+    raceDistanceSelect.value = raceDistanceOptions.some((item) => item.label === selectedRaceDistance) ? selectedRaceDistance : "5K";
+    raceDistanceSelect.dataset.previousDistance = raceDistanceSelect.value;
+    if (!raceForm.elements.date.value) raceForm.elements.date.value = localDateKey();
+  }
+
   function renderBooksView() {
     const reading = state.books.filter((book) => book.status === "reading").length;
     const finished = state.books.filter((book) => book.status === "finished").length;
@@ -2060,18 +2311,6 @@
       `).join("") : emptyStateHtml("No journal entries yet. Start with a thought from today.");
   }
 
-  function renderBrainstormingView() {
-    const list = document.getElementById("brainstormList");
-    list.innerHTML = state.brainstorms.length ? [...state.brainstorms]
-      .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))
-      .map((idea) => `
-        <article class="personal-entry-card">
-          <div class="personal-entry-heading"><div><h3>${escapeHtml(idea.title)}</h3><small>${escapeHtml(idea.date || "")}</small></div><div class="header-actions"><button class="btn btn-sm btn-ghost" type="button" data-edit-brainstorm="${escapeHtml(idea.id)}">Edit</button><button class="icon-btn" type="button" data-delete-brainstorm="${escapeHtml(idea.id)}" aria-label="Delete idea">&times;</button></div></div>
-          ${idea.body ? `<p>${escapeHtml(idea.body).replace(/\n/g, "<br>")}</p>` : ""}
-        </article>
-      `).join("") : emptyStateHtml("Your idea board is empty. Save a thought to get started.");
-  }
-
   function renderTodoView() {
     const list = document.getElementById("todoList");
     const statuses = [{ id: "todo", label: "Yet to do" }, { id: "inProgress", label: "In progress" }, { id: "done", label: "Done" }];
@@ -2097,7 +2336,7 @@
   function resetEntryForm(form, type) {
     form.reset();
     delete form.dataset.editId;
-    form.querySelector('[type="submit"]').textContent = type === "journal" ? "Save Entry" : "Save Idea";
+    form.querySelector('[type="submit"]').textContent = "Save Entry";
     form.querySelector(`[data-cancel-edit="${type}"]`).hidden = true;
   }
 
@@ -2107,6 +2346,28 @@
     document.getElementById("settingProtein").value = state.profile.proteinTarget;
     document.getElementById("settingCarbs").value = state.profile.carbsTarget;
     document.getElementById("settingFat").value = state.profile.fatTarget;
+    const summary = runSummaryTotals();
+    const runSummaryForm = document.getElementById("settingsRunSummaryForm");
+    runSummaryForm.elements.runCount.value = Math.round(summary.runCount);
+    runSummaryForm.elements.distanceKm.value = summary.distanceKm.toFixed(1);
+    runSummaryForm.elements.time.value = formatRunTime(summary.seconds);
+    runSummaryForm.elements.raceCount.value = Math.round(summary.raceCount);
+    document.getElementById("streakMilestoneEditor").innerHTML = state.streakMilestones.map((item) => streakMilestoneRowHtml(item)).join("");
+  }
+
+  function streakMilestoneRowHtml(item = {}) {
+    return `<div class="streak-milestone-row" data-streak-milestone-row><input class="input" type="number" min="1" max="36500" data-streak-days value="${escapeHtml(item.days || "")}" placeholder="Days" aria-label="Milestone day count" /><input class="input" type="text" maxlength="40" data-streak-label value="${escapeHtml(item.label || "")}" placeholder="Goal label" aria-label="Milestone label" /><button class="icon-btn" type="button" data-remove-streak-milestone aria-label="Remove streak goal">&times;</button></div>`;
+  }
+
+  function saveStreakMilestones() {
+    const entries = [...document.querySelectorAll("#streakMilestoneEditor [data-streak-milestone-row]")].map((row) => ({
+      days: Number(row.querySelector("[data-streak-days]").value),
+      label: row.querySelector("[data-streak-label]").value.trim()
+    }));
+    if (!entries.length || entries.some((item) => !Number.isInteger(item.days) || item.days < 1 || !item.label)) return toast("Each streak goal needs a day count and label");
+    if (new Set(entries.map((item) => item.days)).size !== entries.length) return toast("Each streak goal needs a different day count");
+    state.streakMilestones = entries.sort((a, b) => a.days - b.days);
+    saveState(); renderAll(); toast("Streak goals saved");
   }
 
   function renderAll() {
@@ -2117,9 +2378,9 @@
     if (currentView === "focus") renderFocusView();
     if (currentView === "nutrition") renderNutritionView();
     if (currentView === "workout") renderWorkoutView();
+    if (currentView === "runs") renderRunsView();
     if (currentView === "books") renderBooksView();
     if (currentView === "journal") renderJournalView();
-    if (currentView === "brainstorming") renderBrainstormingView();
     if (currentView === "todo") renderTodoView();
     if (currentView === "settings") renderSettings();
   }
@@ -2171,19 +2432,6 @@
     document.getElementById("sidebarAvatarBtn").addEventListener("click", showAvatarPickerModal);
     document.getElementById("openAvatarPickerBtn").addEventListener("click", showAvatarPickerModal);
     document.getElementById("settingsAvatarBtn").addEventListener("click", showAvatarPickerModal);
-    document.getElementById("appIconUpload").addEventListener("change", async (event) => {
-      try {
-        const image = await imageFileToDataUrl(event.target.files?.[0], 192, true);
-        state.profile.appIcon = image;
-        saveState(); renderSidebarAndHeader(); toast("Application icon updated");
-      } catch (error) { toast(error.message); }
-      event.target.value = "";
-    });
-    document.getElementById("resetAppIconBtn").addEventListener("click", () => {
-      delete state.profile.appIcon;
-      saveState(); renderSidebarAndHeader(); toast("Default application icon restored");
-    });
-
     document.body.addEventListener("pointerdown", (e) => {
       if (e.clientX || e.clientY) {
         lastClickPoint = { x: e.clientX, y: e.clientY };
@@ -2196,6 +2444,76 @@
         todoStatusFilter = todoTab.dataset.todoTab;
         renderTodoView();
         return;
+      }
+
+      const editRun = e.target.closest("[data-edit-run]");
+      if (editRun) {
+        const run = state.runs.find((item) => item.id === editRun.dataset.editRun);
+        if (!run) return;
+        const form = document.getElementById("runForm");
+        form.elements.date.value = run.date;
+        form.elements.type.value = run.type;
+        form.elements.gear.value = run.gear || "";
+        form.elements.distance.value = run.distance;
+        form.elements.duration.value = run.duration;
+        form.elements.pace.value = run.pace || "";
+        form.elements.notes.value = run.notes || "";
+        form.dataset.editId = run.id;
+        form.querySelector('[type="submit"]').textContent = "Save";
+        document.getElementById("cancelRunEditBtn").hidden = false;
+        form.scrollIntoView({ behavior: "smooth", block: "center" });
+        form.elements.distance.focus();
+        return;
+      }
+
+      const deleteRun = e.target.closest("[data-delete-run]");
+      if (deleteRun) {
+        state.runs = state.runs.filter((item) => item.id !== deleteRun.dataset.deleteRun);
+        saveState(); renderAll(); return;
+      }
+
+      const deleteRace = e.target.closest("[data-delete-race]");
+      const editRace = e.target.closest("[data-edit-race]");
+      if (editRace) {
+        const race = state.races.find((item) => item.id === editRace.dataset.editRace);
+        if (!race) return;
+        const form = document.getElementById("raceForm");
+        form.elements.date.value = race.date;
+        form.elements.name.value = race.name;
+        form.elements.location.value = race.location || "";
+        form.elements.distance.value = race.distance;
+        form.elements.pace.value = race.pace || "";
+        form.elements.time.value = race.time;
+        form.dataset.editId = race.id;
+        form.querySelector('[type="submit"]').textContent = "Add";
+        form.scrollIntoView({ behavior: "smooth", block: "center" });
+        form.elements.pace.focus();
+        return;
+      }
+      if (deleteRace) {
+        state.races = state.races.filter((item) => item.id !== deleteRace.dataset.deleteRace);
+        saveState(); renderAll(); return;
+      }
+
+      const logUpcomingRace = e.target.closest("[data-log-upcoming-race]");
+      if (logUpcomingRace) {
+        const race = state.upcomingRaces.find((item) => item.id === logUpcomingRace.dataset.logUpcomingRace);
+        if (!race) return;
+        const form = document.getElementById("raceForm");
+        form.elements.date.value = race.date;
+        form.elements.name.value = race.name;
+        form.elements.location.value = race.location || "";
+        form.elements.distance.value = race.distance;
+        form.dataset.upcomingRaceId = race.id;
+        form.scrollIntoView({ behavior: "smooth", block: "center" });
+        form.elements.pace.focus();
+        return;
+      }
+
+      const deleteUpcomingRace = e.target.closest("[data-delete-upcoming-race]");
+      if (deleteUpcomingRace) {
+        state.upcomingRaces = state.upcomingRaces.filter((item) => item.id !== deleteUpcomingRace.dataset.deleteUpcomingRace);
+        saveState(); renderAll(); return;
       }
 
       const toggleQuest = e.target.closest("[data-toggle-quest]");
@@ -2325,26 +2643,6 @@
         saveState(); renderAll(); return;
       }
 
-      const editBrainstorm = e.target.closest("[data-edit-brainstorm]");
-      if (editBrainstorm) {
-        const idea = state.brainstorms.find((item) => item.id === editBrainstorm.dataset.editBrainstorm);
-        if (!idea) return;
-        const form = document.getElementById("brainstormForm");
-        form.elements.title.value = idea.title || "";
-        form.elements.body.value = idea.body || "";
-        form.dataset.editId = idea.id;
-        form.querySelector('[type="submit"]').textContent = "Update Idea";
-        form.querySelector('[data-cancel-edit="brainstorm"]').hidden = false;
-        form.elements.title.focus();
-        return;
-      }
-
-      const delBrainstorm = e.target.closest("[data-delete-brainstorm]");
-      if (delBrainstorm) {
-        state.brainstorms = state.brainstorms.filter((item) => item.id !== delBrainstorm.dataset.deleteBrainstorm);
-        saveState(); renderAll(); return;
-      }
-
       const delTodo = e.target.closest("[data-delete-todo]");
       if (delTodo) {
         state.todoItems = state.todoItems.filter((item) => item.id !== delTodo.dataset.deleteTodo);
@@ -2366,19 +2664,229 @@
       resetEntryForm(form, "journal"); saveState(); renderAll(); toast("Journal entry saved");
     });
 
-    document.getElementById("brainstormForm").addEventListener("submit", (e) => {
+    document.getElementById("runForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const form = e.currentTarget;
       const fd = new FormData(form);
-      const idea = { title: fd.get("title").toString().trim(), body: fd.get("body").toString().trim() };
+      const run = {
+        date: fd.get("date").toString(), type: fd.get("type").toString(), gear: fd.get("gear").toString().trim(),
+        distance: Number(fd.get("distance")), duration: fd.get("duration").toString().trim(), pace: fd.get("pace").toString().trim(), notes: fd.get("notes").toString().trim()
+      };
       if (form.dataset.editId) {
-        const saved = state.brainstorms.find((item) => item.id === form.dataset.editId);
-        if (saved) Object.assign(saved, idea);
+        const saved = state.runs.find((item) => item.id === form.dataset.editId);
+        if (saved) Object.assign(saved, run);
+        delete form.dataset.editId;
+        form.querySelector('[type="submit"]').textContent = "Save";
+        document.getElementById("cancelRunEditBtn").hidden = false;
+        toast("Run updated");
       } else {
-        state.brainstorms.unshift({ id: uid("idea"), ...idea, date: localDateKey(), createdAt: new Date().toISOString() });
+        state.runs.unshift({ id: uid("run"), ...run, createdAt: new Date().toISOString() });
+        toast("Run saved");
       }
-      resetEntryForm(form, "brainstorm"); saveState(); renderAll(); toast("Idea saved");
+      form.reset(); saveState(); renderAll();
     });
+
+    document.getElementById("cancelRunEditBtn").addEventListener("click", () => {
+      const form = document.getElementById("runForm");
+      form.reset(); delete form.dataset.editId;
+      form.querySelector('[type="submit"]').textContent = "Save";
+      document.getElementById("cancelRunEditBtn").hidden = false;
+      form.elements.date.value = localDateKey();
+    });
+
+    document.getElementById("raceForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const fd = new FormData(form);
+      const race = {
+        date: fd.get("date").toString(), name: fd.get("name").toString().trim(),
+        location: fd.get("location").toString().trim(), distance: fd.get("distance").toString(),
+        distanceKm: state.raceDistances.find((item) => item.label === fd.get("distance").toString())?.km
+          || STANDARD_RACE_DISTANCES.find((item) => item.label === fd.get("distance").toString())?.km
+          || state.races.find((item) => item.id === form.dataset.editId && item.distance === fd.get("distance").toString())?.distanceKm
+          || null,
+        pace: fd.get("pace").toString().trim(), time: fd.get("time").toString().trim()
+      };
+      const wasEditing = Boolean(form.dataset.editId);
+      if (wasEditing) {
+        const saved = state.races.find((item) => item.id === form.dataset.editId);
+        if (saved) Object.assign(saved, race);
+        delete form.dataset.editId;
+        form.querySelector('[type="submit"]').textContent = "Add";
+      } else {
+        state.races.unshift({ id: uid("race"), ...race });
+      }
+      if (!wasEditing && form.dataset.upcomingRaceId) {
+        state.upcomingRaces = state.upcomingRaces.filter((item) => item.id !== form.dataset.upcomingRaceId);
+        delete form.dataset.upcomingRaceId;
+      }
+      form.reset();
+      saveState(); renderAll(); toast(wasEditing ? "Race updated" : "Race saved");
+    });
+
+    document.getElementById("cancelRaceEditBtn").addEventListener("click", () => {
+      const form = document.getElementById("raceForm");
+      form.reset(); delete form.dataset.editId; delete form.dataset.upcomingRaceId;
+      form.querySelector('[type="submit"]').textContent = "Add";
+      form.elements.date.value = localDateKey();
+    });
+
+    document.getElementById("upcomingRaceForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      state.upcomingRaces.push({ id: uid("upcoming"), name: fd.get("name").toString().trim(), location: fd.get("location").toString().trim(), distance: fd.get("distance").toString(), date: fd.get("date").toString() });
+      e.currentTarget.reset(); saveState(); renderAll(); toast("Upcoming race added");
+    });
+
+    document.getElementById("runGoalsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      state.runGoals = Object.fromEntries(["5K", "10K", "21.1K", "42.2K"].map((distance) => [distance, fd.get(distance).toString()]));
+      saveState(); toast("Run goals saved");
+    });
+    document.getElementById("runMonthSelect").addEventListener("change", renderRunsView);
+    document.getElementById("runYearSelect").addEventListener("change", renderRunsView);
+    document.getElementById("addGearForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const fd = new FormData(form);
+      const result = addGearRecord(fd.get("name"), fd.get("mileage"));
+      if (result.error) return toast(result.error);
+      form.reset();
+      form.elements.mileage.value = "0";
+      saveState(); renderRunsView(); toast("Gear added");
+    });
+    document.getElementById("runGearMileage").addEventListener("click", (event) => {
+      const removeButton = event.target.closest("[data-remove-gear]");
+      if (!removeButton) return;
+      const gear = removeButton.dataset.removeGear;
+      openModal("Remove Gear", `
+        <div class="stack-form">
+          <p class="card-sub">Remove <strong>${escapeHtml(gear)}</strong>? Runs using this gear will remain saved, with their gear field cleared.</p>
+          <div class="header-actions"><button class="btn btn-primary" id="confirmRemoveGearBtn" type="button">Remove Gear</button><button class="btn btn-ghost" id="cancelRemoveGearBtn" type="button">Cancel</button></div>
+        </div>
+      `, (body, close) => {
+        body.querySelector("#confirmRemoveGearBtn").addEventListener("click", () => {
+          state.gears = state.gears.filter((item) => item !== gear);
+          delete state.gearMileageAdjustments[gear];
+          state.runs = state.runs.map((run) => run.gear === gear ? { ...run, gear: "" } : run);
+          saveState(); close(); renderRunsView(); toast("Gear removed");
+        });
+        body.querySelector("#cancelRemoveGearBtn").addEventListener("click", close);
+      });
+    });
+    const commitGearName = (form) => {
+      const oldName = form.dataset.gearNameForm;
+      const input = form.elements.name;
+      const result = renameGearRecord(oldName, input.value);
+      if (result.error) {
+        input.value = oldName;
+        toast(result.error);
+        return false;
+      }
+      if (result.gear === oldName) return true;
+      saveState(); renderRunsView(); toast("Gear name updated");
+      return true;
+    };
+    document.getElementById("runGearMileage").addEventListener("change", (event) => {
+      const form = event.target.closest("[data-gear-name-form]");
+      if (form) commitGearName(form);
+    });
+    document.getElementById("runGearMileage").addEventListener("submit", (event) => {
+      const nameForm = event.target.closest("[data-gear-name-form]");
+      if (nameForm) {
+        event.preventDefault();
+        commitGearName(nameForm);
+        return;
+      }
+      const form = event.target.closest("[data-gear-mileage-form]");
+      if (!form) return;
+      event.preventDefault();
+      const gear = form.dataset.gearMileageForm;
+      const mileage = Math.max(0, Number(new FormData(form).get("mileage")) || 0);
+      const loggedMileage = loggedMileageByGear();
+      state.gearMileageAdjustments[gear] = mileage - (loggedMileage[gear] || 0);
+      saveState(); renderRunsView(); toast(`${gear} mileage updated`);
+    });
+    document.getElementById("runForm").elements.gear.addEventListener("change", (event) => {
+      if (event.currentTarget.value !== "__add_new__") return;
+      const select = event.currentTarget;
+      const previousGear = select.dataset.previousGear || "";
+      openModal("Add New Gear", `
+        <form class="stack-form" id="newGearForm">
+          <label class="field-label" for="newGearName">Gear name</label>
+          <input class="input" id="newGearName" name="gear" type="text" maxlength="80" required placeholder="e.g., Revolution 8" />
+          <label class="field-label" for="newGearMileage">Starting mileage (km)</label>
+          <input class="input" id="newGearMileage" name="mileage" type="number" min="0" max="1000000" step="0.1" value="0" />
+          <div class="header-actions"><button class="btn btn-primary" type="submit">Add Gear</button><button class="btn btn-ghost" id="cancelNewGearBtn" type="button">Cancel</button></div>
+        </form>
+      `, (body, close) => {
+        const form = body.querySelector("#newGearForm");
+        form.addEventListener("submit", (submitEvent) => {
+          submitEvent.preventDefault();
+          const fd = new FormData(form);
+          const result = addGearRecord(fd.get("gear"), fd.get("mileage"));
+          if (result.error) return toast(result.error);
+          select.value = result.gear;
+          select.dataset.previousGear = result.gear;
+          saveState(); close(); renderRunsView(); toast("Gear added");
+        });
+        body.querySelector("#cancelNewGearBtn").addEventListener("click", () => {
+          select.value = previousGear;
+          close();
+        });
+        body.querySelector("#newGearName").focus();
+      });
+    });
+    document.getElementById("raceForm").elements.distance.addEventListener("change", (event) => {
+      const select = event.currentTarget;
+      if (select.value !== "__add_distance__") {
+        select.dataset.previousDistance = select.value;
+        return;
+      }
+      const previousDistance = select.dataset.previousDistance || "5K";
+      openModal("Add Race Distance", `
+        <form class="stack-form" id="newRaceDistanceForm">
+          <label class="field-label" for="newRaceDistanceLabel">Distance label</label>
+          <input class="input" id="newRaceDistanceLabel" name="label" type="text" maxlength="30" required placeholder="e.g., 8K" />
+          <label class="field-label" for="newRaceDistanceKm">Distance (km)</label>
+          <input class="input" id="newRaceDistanceKm" name="km" type="number" min="0.01" max="1000" step="0.01" required placeholder="8" />
+          <div class="header-actions"><button class="btn btn-primary" type="submit">Add Distance</button><button class="btn btn-ghost" id="cancelNewRaceDistanceBtn" type="button">Cancel</button></div>
+        </form>
+      `, (body, close) => {
+        const form = body.querySelector("#newRaceDistanceForm");
+        form.addEventListener("submit", (submitEvent) => {
+          submitEvent.preventDefault();
+          const fd = new FormData(form);
+          const label = fd.get("label").toString().trim();
+          const km = Number(fd.get("km"));
+          if (!label || !Number.isFinite(km) || km <= 0) return toast("Enter a distance label and kilometers");
+          const existing = [...STANDARD_RACE_DISTANCES, ...state.raceDistances].find((item) => item.label.toLocaleLowerCase() === label.toLocaleLowerCase());
+          if (existing) return toast(`${existing.label} is already in the distance list`);
+          state.raceDistances.push({ label, km });
+          select.value = label;
+          select.dataset.previousDistance = label;
+          saveState(); close(); renderRunsView();
+          document.getElementById("raceForm").elements.distance.value = label;
+          document.getElementById("raceForm").elements.distance.dataset.previousDistance = label;
+          toast("Race distance added");
+        });
+        body.querySelector("#cancelNewRaceDistanceBtn").addEventListener("click", () => {
+          select.value = previousDistance;
+          close();
+        });
+        body.querySelector("#newRaceDistanceLabel").focus();
+      });
+    });
+
+    document.getElementById("addStreakMilestoneBtn").addEventListener("click", () => {
+      document.getElementById("streakMilestoneEditor").insertAdjacentHTML("beforeend", streakMilestoneRowHtml());
+    });
+    document.getElementById("streakMilestoneEditor").addEventListener("click", (e) => {
+      const remove = e.target.closest("[data-remove-streak-milestone]");
+      if (remove) remove.closest("[data-streak-milestone-row]").remove();
+    });
+    document.getElementById("saveStreakMilestonesBtn").addEventListener("click", saveStreakMilestones);
 
     document.querySelectorAll("[data-cancel-edit]").forEach((button) => button.addEventListener("click", () => {
       resetEntryForm(button.closest("form"), button.dataset.cancelEdit);
@@ -2485,6 +2993,29 @@
       toast("Profile & targets saved");
     });
 
+    document.getElementById("settingsRunSummaryForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const values = new FormData(event.currentTarget);
+      const runCount = Number(values.get("runCount"));
+      const distanceKm = Number(values.get("distanceKm"));
+      const seconds = runTimeSeconds(values.get("time").toString());
+      const raceCount = Number(values.get("raceCount"));
+      if (![runCount, raceCount].every(Number.isInteger) || distanceKm < 0 || !Number.isFinite(distanceKm) || seconds < 0) {
+        return toast("Enter valid run summary totals");
+      }
+      const loggedDistance = state.runs.reduce((sum, run) => sum + (Number(run.distance) || 0), 0);
+      const loggedSeconds = state.runs.reduce((sum, run) => sum + runTimeSeconds(run.duration ?? run.time), 0);
+      state.runSummaryAdjustments = {
+        runCount: runCount - state.runs.length,
+        distanceKm: distanceKm - loggedDistance,
+        seconds: seconds - loggedSeconds,
+        raceCount: raceCount - state.races.length
+      };
+      saveState();
+      renderAll();
+      toast("Overall run summary updated");
+    });
+
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -2515,15 +3046,8 @@
       e.target.value = "";
     });
 
-    document.getElementById("loadDemoDataBtn").addEventListener("click", () => {
-      state = buildDemoState();
-      saveState();
-      renderAll();
-      toast("Starter pack reset to 0%");
-    });
-
     document.getElementById("clearAllDataBtn").addEventListener("click", () => {
-      if (!confirm("Reset everything to a completely blank personal workspace?")) return;
+      if (!confirm("Reset all app data? This cannot be undone unless you have exported a backup.")) return;
       state = buildBlankState();
       saveState();
       renderAll();

@@ -1,7 +1,7 @@
 {
   "name": "SoloLevelling",
   "short_name": "SoloLevelling",
-  "description": "Personal habit, goal, focus, and discipline tracker.",
+  "description": "Personal habit, running, goal, focus, and discipline tracker.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,15 +10,15 @@
   "theme_color": "#07090d",
   "icons": [
     {
-      "src": "./icons/soloLevelling.jpeg",
+      "src": "./icons/icon-192.png?v=4",
       "sizes": "192x192",
-      "type": "image/jpg",
+      "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icons/soloLevelling.jpeg",
+      "src": "./icons/icon-512.png?v=4",
       "sizes": "512x512",
-      "type": "image/jpg",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

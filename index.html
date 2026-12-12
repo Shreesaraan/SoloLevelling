@@ -10,11 +10,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SoloLevelling" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=3" />
-  <link id="appFaviconLink" rel="icon" type="image/png" sizes="192x192" href="./icons/soloLevelling.jpeg?v=3" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./icons/soloLevelling.jpeg?v=3" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="manifest" href="./manifest.webmanifest?v=4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=8" />
 </head>
 <body>
   <!-- Atmospheric Page Backdrop -->
@@ -41,7 +41,7 @@
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <img src="./icons/soloLevelling.jpeg?v=3" alt="SoloLevelling Logo" class="brand-logo-img" id="brandLogoImg" />
+          <img src="./icons/icon-192.png?v=4" alt="SoloLevelling Logo" class="brand-logo-img" />
         </div>
         <div>
           <div class="brand-name">SOLOLEVELLING</div>
@@ -94,16 +94,16 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>
           <span>Workout</span>
         </button>
+        <button class="nav-item" data-view="runs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="15" cy="5" r="2"/><path d="M12 21l2-6-3-3 3-4 3 3 3 1M9 8l-3 2-2 4M11 12l-4 4 3 5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Run Tracker</span></button>
         <button class="nav-item" data-view="books">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v17H6.5A2.5 2.5 0 014 17.5zM4 5.5v12M8 7h8M8 11h8M8 15h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>Books</span>
         </button>
         <button class="nav-item" data-view="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Journal</span></button>
-        <button class="nav-item" data-view="brainstorming"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18h6M10 21h4M8 14c-1.3-1-2-2.4-2-4a6 6 0 1112 0c0 1.6-.7 3-2 4-.8.6-1 1.1-1 2h-6c0-.9-.2-1.4-1-2z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Brainstorming</span></button>
         <button class="nav-item" data-view="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>To-Do List</span></button>
         <button class="nav-item" data-view="settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-          <span>Settings &amp; Backup</span>
+          <span>Settings</span>
         </button>
       </nav>
 
@@ -144,7 +144,6 @@
           <div class="reset-progress-wrap">
             <div class="reset-progress-meta"><span id="resetProgressLabel">Next streak goal</span><strong id="resetProgressPct">1 day</strong></div>
             <div class="reset-progress-track"><div class="reset-progress-fill" id="resetProgressFill"></div></div>
-            <div class="reset-milestones" id="resetMilestones" aria-label="Streak milestones"></div>
           </div>
         </section>
 
@@ -593,6 +592,80 @@
         </div>
       </section>
 
+      <section class="view" id="view-runs">
+        <div class="run-tracker-stack">
+          <div class="card">
+            <div class="card-header"><div><h2>Run Summary</h2><p class="card-sub">Training totals, personal bests, and target times.</p></div></div>
+            <div class="run-summary" id="runSummary"></div>
+            <div class="run-overview-grid">
+              <section class="run-subcard"><h3>Personal Bests</h3><div id="runPersonalBests"></div></section>
+              <section class="run-subcard"><h3>Goal Times</h3><form id="runGoalsForm" class="run-goals-form"></form></section>
+            </div>
+            <section class="run-subcard monthly-run-summary">
+              <div class="run-subcard-heading"><h3>Monthly Summary</h3><div class="month-year-filter"><label class="sr-only" for="runMonthSelect">Month</label><select class="input" id="runMonthSelect" aria-label="Choose month"><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select><label class="sr-only" for="runYearSelect">Year</label><select class="input" id="runYearSelect" aria-label="Choose year"></select></div></div>
+              <div id="runMonthlySummary"></div>
+            </section>
+            <section class="run-subcard">
+              <h3>Gears and Mileage</h3>
+              <form class="gear-add-form" id="addGearForm">
+                <input class="input" name="name" type="text" maxlength="80" required placeholder="Add gear, e.g., Revolution 8" aria-label="New gear name" />
+                <input class="input" name="mileage" type="number" min="0" max="1000000" step="0.1" value="0" aria-label="Starting mileage in kilometers" />
+                <button class="btn btn-sm btn-secondary" type="submit">Add Gear</button>
+              </form>
+              <div id="runGearMileage"></div>
+            </section>
+            <section class="run-subcard">
+              <h3>Upcoming Races</h3>
+              <form class="upcoming-race-form" id="upcomingRaceForm">
+                <input class="input" name="name" required maxlength="120" placeholder="Race name" aria-label="Upcoming race name" />
+                <input class="input" name="location" maxlength="100" placeholder="Location" aria-label="Upcoming race location" />
+                <select class="input" name="distance" aria-label="Upcoming race distance"><option>5K</option><option>10K</option><option>21.1K</option><option>42.2K</option><option>Other</option></select>
+                <input class="input" name="date" type="date" required aria-label="Upcoming race date" />
+                <button class="btn btn-sm btn-secondary" type="submit">Add Race</button>
+              </form>
+              <div id="upcomingRaceList" class="upcoming-race-list"></div>
+            </section>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div><h2>Daily Logs</h2><p class="card-sub">Record distance, average pace, time, gear, and how the run felt.</p></div></div>
+            <form class="stack-form run-form" id="runForm">
+              <div class="form-row-2">
+                <label class="book-page-field">Date<input class="input" type="date" name="date" required /></label>
+                <label class="book-page-field">Run Type<select class="input" name="type"><option>Easy Run</option><option>Recovery Run</option><option>Intervals</option><option>Tempo Run</option><option>Long Run</option><option>Race</option><option>Other</option></select></label>
+              </div>
+              <div class="form-row-2">
+                <label class="book-page-field">Gear<select class="input" name="gear"><option value="">Select gear</option><option value="__add_new__">＋ Add new gear…</option></select></label>
+                <label class="book-page-field">Distance (km)<input class="input" type="number" name="distance" min="0.01" max="1000" step="0.01" required placeholder="e.g., 5.2" /></label>
+              </div>
+              <div class="form-row-2">
+                <label class="book-page-field">Pace (MM:SS / km)<input class="input" type="text" name="pace" inputmode="numeric" maxlength="5" pattern="[0-5]?[0-9]:[0-5][0-9]" required placeholder="05:20" /></label>
+                <label class="book-page-field">Time (HH:MM:SS)<input class="input" type="text" name="duration" inputmode="numeric" maxlength="8" pattern="[0-9]{2}:[0-5][0-9]:[0-5][0-9]" required placeholder="00:27:42" /></label>
+              </div>
+              <div class="form-row-2">
+                <label class="book-page-field">Comments<input class="input" type="text" name="notes" maxlength="240" placeholder="Route, effort, or how you felt" /></label>
+              </div>
+              <div class="header-actions"><button class="btn btn-primary" type="submit">Save</button><button class="btn btn-ghost" type="button" id="cancelRunEditBtn">Cancel</button></div>
+            </form>
+            <div class="run-table-wrap" id="runList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div><h2>Completed Races</h2><p class="card-sub">Keep your race history, locations, distances, paces, and finishing times.</p></div><span class="run-race-count" id="completedRaceCount">0</span></div>
+            <form class="run-race-form" id="raceForm">
+              <label class="book-page-field">Date<input class="input" name="date" type="date" required /></label>
+              <label class="book-page-field">Race Name<input class="input" name="name" required maxlength="120" placeholder="e.g., City 10K" /></label>
+              <label class="book-page-field">Location<input class="input" name="location" maxlength="100" placeholder="City" /></label>
+              <label class="book-page-field">Distance<select class="input" name="distance"><option>5K</option><option>6K</option><option>10K</option><option>21.1K</option><option>42.2K</option><option>6 miles</option><option value="__add_distance__">＋ Add distance…</option></select></label>
+              <label class="book-page-field">Pace (MM:SS / km)<input class="input" name="pace" type="text" inputmode="numeric" maxlength="5" pattern="[0-5]?[0-9]:[0-5][0-9]" required placeholder="05:20" /></label>
+              <label class="book-page-field">Time Taken (HH:MM:SS)<input class="input" name="time" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{2}:[0-5][0-9]:[0-5][0-9]" required placeholder="00:27:42" /></label>
+              <div class="header-actions"><button class="btn btn-primary" type="submit">Add</button><button class="btn btn-ghost" type="button" id="cancelRaceEditBtn">Cancel</button></div>
+            </form>
+            <div class="run-table-wrap" id="raceList"></div>
+          </div>
+        </div>
+      </section>
+
       <section class="view" id="view-journal">
         <div class="card">
           <div class="card-header"><div><h2>Journal</h2><p class="card-sub">Capture reflections, progress, and lessons from your day.</p></div></div>
@@ -602,18 +675,6 @@
             <div class="header-actions"><button class="btn btn-primary" type="submit">Save Entry</button><button class="btn btn-ghost" type="button" data-cancel-edit="journal" hidden>Cancel Edit</button></div>
           </form>
           <div class="personal-entry-list" id="journalList"></div>
-        </div>
-      </section>
-
-      <section class="view" id="view-brainstorming">
-        <div class="card">
-          <div class="card-header"><div><h2>Brainstorming</h2><p class="card-sub">Save ideas, questions, and possibilities before they slip away.</p></div></div>
-          <form class="stack-form personal-entry-form" id="brainstormForm">
-            <input class="input" name="title" maxlength="120" required placeholder="Idea or topic" aria-label="Idea or topic" />
-            <textarea class="input" name="body" rows="4" placeholder="Add details, rough notes, or next steps..."></textarea>
-            <div class="header-actions"><button class="btn btn-primary" type="submit">Save Idea</button><button class="btn btn-ghost" type="button" data-cancel-edit="brainstorm" hidden>Cancel Edit</button></div>
-          </form>
-          <div class="personal-entry-list" id="brainstormList"></div>
         </div>
       </section>
 
@@ -681,12 +742,27 @@
 
               <button class="btn btn-primary" type="submit">Save Profile &amp; Targets</button>
             </form>
-            <div class="app-icon-settings">
-              <div><strong>Application Icon</strong><p class="card-sub">Upload an icon for the app branding and browser tab.</p></div>
-              <img src="./icons/soloLevelling.jpeg?v=3" id="appIconPreview" alt="Current application icon" />
-              <label class="btn btn-secondary file-btn">Upload Image<input type="file" id="appIconUpload" accept="image/*" hidden /></label>
-              <button class="btn btn-ghost" type="button" id="resetAppIconBtn">Use Default</button>
-            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div><h2>Overall Run Summary</h2><p class="card-sub">Correct your totals here. New run and race logs keep adding to these values.</p></div></div>
+            <form class="stack-form" id="settingsRunSummaryForm">
+              <div class="form-row-2">
+                <div><label class="field-label" for="summaryRunCount">Daily Runs</label><input class="input" id="summaryRunCount" name="runCount" type="number" min="0" max="1000000" step="1" required /></div>
+                <div><label class="field-label" for="summaryRunDistance">Total Distance (km)</label><input class="input" id="summaryRunDistance" name="distanceKm" type="number" min="0" max="10000000" step="0.1" required /></div>
+              </div>
+              <div class="form-row-2">
+                <div><label class="field-label" for="summaryRunTime">Time Running (HH:MM:SS)</label><input class="input" id="summaryRunTime" name="time" type="text" inputmode="numeric" maxlength="12" pattern="[0-9]+:[0-5][0-9]:[0-5][0-9]" placeholder="00:00:00" required /></div>
+                <div><label class="field-label" for="summaryRaceCount">Completed Races</label><input class="input" id="summaryRaceCount" name="raceCount" type="number" min="0" max="1000000" step="1" required /></div>
+              </div>
+              <button class="btn btn-primary" type="submit">Update Run Summary</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div><h2>Streak Goals</h2><p class="card-sub">Choose the streak milestones you want to work toward.</p></div></div>
+            <div class="streak-milestone-editor" id="streakMilestoneEditor"></div>
+            <div class="header-actions streak-milestone-actions"><button type="button" class="btn btn-sm btn-ghost" id="addStreakMilestoneBtn">+ Add Goal</button><button type="button" class="btn btn-sm btn-primary" id="saveStreakMilestonesBtn">Save Goals</button></div>
           </div>
 
           <div class="card card-themed" style="--card-bg-img: url('./assets/characters/sasuke.jpg')">
@@ -699,19 +775,18 @@
                   </svg>
                 </div>
                 <div>
-                  <h2>Backup &amp; Data Ownership</h2>
-                  <p class="card-sub">Everything lives privately in this browser. Export anytime.</p>
+                  <h2>Backup</h2>
+                  <p class="card-sub">Import, export, or reset your local data.</p>
                 </div>
               </div>
             </div>
             <div class="backup-actions">
-              <button class="btn btn-primary" id="exportJsonBtn">Export JSON Backup</button>
               <label class="btn btn-secondary file-btn">
                 Import JSON Backup
                 <input type="file" id="importJsonInput" accept="application/json" hidden />
               </label>
-              <button class="btn btn-ghost" id="loadDemoDataBtn">Reset to Starter Pack (0%)</button>
-              <button class="btn btn-danger" id="clearAllDataBtn">Start Completely Blank</button>
+              <button class="btn btn-primary" id="exportJsonBtn">Export JSON Backup</button>
+              <button class="btn btn-danger" id="clearAllDataBtn">Reset Data</button>
             </div>
           </div>
         </div>
@@ -737,6 +812,6 @@
   <!-- Toast -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=12"></script>
 </body>
 </html>

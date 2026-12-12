@@ -1,16 +1,19 @@
-const CACHE_NAME = "sololevelling-v22";
+const CACHE_NAME = "sololevelling-v31";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./styles.css?v=8",
   "./app.js",
+  "./app.js?v=12",
   "./manifest.webmanifest",
   "./icons/apple-touch-icon.png",
-  "./icons/apple-touch-icon.png?v=3",
+  "./icons/apple-touch-icon.png?v=4",
   "./icons/icon-192.png",
-  "./icons/icon-192.png?v=3",
+  "./icons/icon-192.png?v=4",
   "./icons/icon-512.png",
-  "./icons/icon-512.png?v=3",
+  "./icons/icon-512.png?v=4",
+  "./icons/wordmark.png",
   "./assets/characters/shikamaru.jpg",
   "./assets/characters/sasuke.jpg",
   "./assets/characters/ayanokoji.jpg",
