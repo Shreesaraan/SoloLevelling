@@ -1486,7 +1486,7 @@
     const heroAvatarName = document.getElementById("heroAvatarName");
     if (heroAvatarName) heroAvatarName.textContent = char.name;
 
-    const appIcon = state.profile.appIcon || "./icons/icon-192.png?v=3";
+    const appIcon = state.profile.appIcon || "./icons/soloLevelling.jpeg?v=3";
     const brandLogo = document.getElementById("brandLogoImg");
     const appIconPreview = document.getElementById("appIconPreview");
     if (brandLogo) brandLogo.src = appIcon;
