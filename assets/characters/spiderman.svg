@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#1d2b45" />
+      <stop offset="55%" stop-color="#0f1522" />
+      <stop offset="100%" stop-color="#0b0f17" />
+    </radialGradient>
+    <radialGradient id="crimsonAura" cx="50%" cy="44%" r="48%">
+      <stop offset="0%" stop-color="rgba(244, 63, 94, 0.36)" />
+      <stop offset="65%" stop-color="rgba(34, 211, 238, 0.14)" />
+      <stop offset="100%" stop-color="rgba(11, 15, 23, 0)" />
+    </radialGradient>
+    <linearGradient id="suitRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444" />
+      <stop offset="55%" stop-color="#b91c1c" />
+      <stop offset="100%" stop-color="#7f1d1d" />
+    </linearGradient>
+    <linearGradient id="suitBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a5f" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Deep obsidian dark backdrop -->
+  <rect width="256" height="256" fill="url(#bgGlow)" />
+  <circle cx="128" cy="116" r="108" fill="url(#crimsonAura)" />
+
+  <!-- Subtle Spider-Sense / Web Energy Lines -->
+  <g stroke="rgba(34, 211, 238, 0.28)" stroke-width="1.2" fill="none">
+    <path d="M128 18 L128 242 M26 116 L230 116 M48 44 L208 188 M208 44 L48 188" />
+    <circle cx="128" cy="116" r="64" stroke-dasharray="10 8">
+      <animateTransform attributeName="transform" type="rotate" from="0 128 116" to="360 128 116" dur="28s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="128" cy="116" r="88" stroke="rgba(244, 63, 94, 0.25)" stroke-dasharray="6 10">
+      <animateTransform attributeName="transform" type="rotate" from="360 128 116" to="0 128 116" dur="34s" repeatCount="indefinite" />
+    </circle>
+  </g>
+
+  <!-- Shoulders & Suit -->
+  <path d="M36 256 C44 205, 76 184, 128 184 C180 184, 212 205, 220 256 Z" fill="url(#suitBlue)" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="1.5" />
+  <path d="M88 188 L128 256 L168 188 C154 183, 141 182, 128 182 C115 182, 102 183, 88 188 Z" fill="url(#suitRed)" />
+  <!-- Chest Spider Emblem -->
+  <path d="M128 206 L123 215 L114 208 L119 219 L111 226 L122 224 L125 236 L128 228 L131 236 L134 224 L145 226 L137 219 L142 208 L133 215 Z" fill="#090d16" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="0.9" />
+
+  <!-- Neck & Head -->
+  <path d="M108 164 L108 190 C118 196, 138 196, 148 190 L148 164 Z" fill="#88131d" />
+  <path d="M128 48 C93 48, 76 74, 78 112 C80 144, 102 174, 128 176 C154 174, 176 144, 178 112 C180 74, 163 48, 128 48 Z" fill="url(#suitRed)" stroke="#f43f5e" stroke-opacity="0.6" stroke-width="1.4" />
+
+  <!-- Mask Webbing Lines -->
+  <g stroke="#1a090d" stroke-width="1.5" stroke-opacity="0.72" fill="none">
+    <path d="M128 49 L128 175" />
+    <path d="M128 112 L84 74 M128 112 L172 74 M128 112 L80 120 M128 112 L176 120 M128 112 L96 158 M128 112 L160 158" />
+    <path d="M84 82 Q128 92 172 82" />
+    <path d="M80 112 Q128 122 176 112" />
+    <path d="M90 144 Q128 152 166 144" />
+  </g>
+
+  <!-- Expressive Glowing White/Cyan Lenses -->
+  <g filter="url(#neonGlow)">
+    <path d="M88 100 C96 92, 114 98, 121 112 C110 118, 94 114, 88 100 Z" fill="#090d16" stroke="#090d16" stroke-width="4" stroke-linejoin="round" />
+    <path d="M91 101 C98 95, 112 100, 118 111 C109 115, 96 112, 91 101 Z" fill="#ecfeff">
+      <animate attributeName="opacity" values="0.92;1;0.92" dur="2.8s" repeatCount="indefinite" />
+    </path>
+
+    <path d="M168 100 C160 92, 142 98, 135 112 C146 118, 162 114, 168 100 Z" fill="#090d16" stroke="#090d16" stroke-width="4" stroke-linejoin="round" />
+    <path d="M165 101 C158 95, 144 100, 138 111 C147 115, 160 112, 165 101 Z" fill="#ecfeff">
+      <animate attributeName="opacity" values="0.92;1;0.92" dur="2.8s" repeatCount="indefinite" />
+    </path>
+  </g>
+
+  <!-- Subtle Rim Highlights -->
+  <path d="M80 108 C79 72, 96 49, 128 49" fill="none" stroke="#22d3ee" stroke-width="1.6" stroke-linecap="round" opacity="0.7" />
+  <path d="M176 108 C177 72, 160 49, 128 49" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round" opacity="0.7" />
+</svg>

@@ -11,18 +11,37 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SoloLevelling" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=3" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=3" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=3" />
+  <link id="appFaviconLink" rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=3" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=3" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <!-- Atmospheric Page Backdrop -->
+  <div class="page-backdrop" id="pageBackdrop" aria-hidden="true">
+    <div class="page-backdrop-img" id="pageBackdropImg" style="background-image: url('./assets/characters/shikamaru.jpg')"></div>
+    <div class="page-backdrop-grid"></div>
+    <svg class="page-backdrop-particles" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <circle class="bg-mote mote-1" cx="160" cy="720" r="2.6" />
+      <circle class="bg-mote mote-2" cx="340" cy="760" r="1.9" />
+      <circle class="bg-mote mote-3" cx="540" cy="740" r="2.8" />
+      <circle class="bg-mote mote-4" cx="760" cy="770" r="2.1" />
+      <circle class="bg-mote mote-5" cx="950" cy="730" r="3.0" />
+      <circle class="bg-mote mote-6" cx="1090" cy="760" r="2.0" />
+      <circle class="bg-mote mote-7" cx="250" cy="680" r="2.2" />
+      <circle class="bg-mote mote-8" cx="650" cy="690" r="2.4" />
+      <circle class="bg-mote mote-9" cx="860" cy="700" r="1.8" />
+      <circle class="bg-mote mote-10" cx="1030" cy="670" r="2.5" />
+    </svg>
+    <div class="page-backdrop-vignette"></div>
+  </div>
+
   <div class="app-shell">
     <!-- Left Sidebar / Navigation -->
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <img src="./icons/icon-192.png?v=3" alt="SoloLevelling Logo" class="brand-logo-img" />
+          <img src="./icons/icon-192.png?v=3" alt="SoloLevelling Logo" class="brand-logo-img" id="brandLogoImg" />
         </div>
         <div>
           <div class="brand-name">SOLOLEVELLING</div>
@@ -31,9 +50,14 @@
       </div>
 
       <!-- Level Card in Sidebar -->
-      <div class="level-card">
+      <div class="level-card" id="sidebarLevelCard">
         <div class="level-card-top">
-          <span class="level-badge" id="sidebarLevelBadge">LVL 1</span>
+          <div class="level-badge-group">
+            <button type="button" class="sidebar-avatar-btn" id="sidebarAvatarBtn" title="Switch Hunter Character">
+              <img src="./assets/characters/shikamaru.jpg" alt="Active character avatar" class="sidebar-avatar-img" id="sidebarAvatarImg" />
+            </button>
+            <span class="level-badge" id="sidebarLevelBadge">LVL 1</span>
+          </div>
           <span class="level-rank" id="sidebarRankName">Initiate</span>
         </div>
         <div class="xp-bar-track">
@@ -48,7 +72,7 @@
       <nav class="nav-list" aria-label="Primary navigation">
         <button class="nav-item active" data-view="dashboard">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-          <span>Command Center</span>
+          <span>Your Journey</span>
         </button>
         <button class="nav-item" data-view="habits">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
@@ -62,10 +86,21 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
           <span>Focus &amp; Detox</span>
         </button>
-        <button class="nav-item" data-view="body">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>
-          <span>Body &amp; Fuel</span>
+        <button class="nav-item" data-view="nutrition">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 3v7M4.5 3v4a2.5 2.5 0 005 0V3M7 9.5V21M16 3c-2 2-3 5-3 8h3v10M16 3v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Nutrition</span>
         </button>
+        <button class="nav-item" data-view="workout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>
+          <span>Workout</span>
+        </button>
+        <button class="nav-item" data-view="books">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v17H6.5A2.5 2.5 0 014 17.5zM4 5.5v12M8 7h8M8 11h8M8 15h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Books</span>
+        </button>
+        <button class="nav-item" data-view="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Journal</span></button>
+        <button class="nav-item" data-view="brainstorming"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18h6M10 21h4M8 14c-1.3-1-2-2.4-2-4a6 6 0 1112 0c0 1.6-.7 3-2 4-.8.6-1 1.1-1 2h-6c0-.9-.2-1.4-1-2z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Brainstorming</span></button>
+        <button class="nav-item" data-view="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>To-Do List</span></button>
         <button class="nav-item" data-view="settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
           <span>Settings &amp; Backup</span>
@@ -100,11 +135,31 @@
 
       <!-- VIEW: DASHBOARD -->
       <section class="view active" id="view-dashboard">
+        <section class="reset-journey card" aria-label="Open-ended streak milestones">
+          <div class="reset-journey-copy">
+            <span class="reset-eyebrow">KEEP YOUR MOMENTUM</span>
+            <h2 id="resetDayNumber">Start your first streak</h2>
+            <p id="resetJourneyMessage">Complete a quest today to earn your first streak milestone.</p>
+          </div>
+          <div class="reset-progress-wrap">
+            <div class="reset-progress-meta"><span id="resetProgressLabel">Next streak goal</span><strong id="resetProgressPct">1 day</strong></div>
+            <div class="reset-progress-track"><div class="reset-progress-fill" id="resetProgressFill"></div></div>
+            <div class="reset-milestones" id="resetMilestones" aria-label="Streak milestones"></div>
+          </div>
+        </section>
+
         <!-- Hero Row -->
         <div class="dashboard-hero">
-          <div class="card ring-card">
-            <div class="ring-wrap">
+          <div class="card card-themed ring-card" id="heroRingCard" style="--card-bg-img: url('./assets/characters/shikamaru.jpg')">
+            <div class="ring-wrap" id="heroRingWrap">
               <svg class="progress-ring" viewBox="0 0 140 140">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#10b981" />
+                    <stop offset="100%" stop-color="#22d3ee" />
+                  </linearGradient>
+                </defs>
+                <circle class="ring-hud-orbit" cx="70" cy="70" r="66" />
                 <circle class="ring-bg" cx="70" cy="70" r="58" />
                 <circle class="ring-fg" id="dailyRingCircle" cx="70" cy="70" r="58" stroke-dasharray="364.42" stroke-dashoffset="364.42" />
               </svg>
@@ -121,25 +176,39 @@
                 <span class="stat-pill"><strong id="heroFocusMins">0m</strong> Focus</span>
               </div>
             </div>
+            <div class="hero-avatar-stage" id="heroAvatarStage">
+              <div class="avatar-aura-frame">
+                <svg class="avatar-aura-svg" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="sigil-ring-outer" cx="60" cy="60" r="56" fill="none" stroke="rgba(34,211,238,0.45)" stroke-width="1.4" stroke-dasharray="10 6 3 6" />
+                  <circle class="sigil-ring-inner" cx="60" cy="60" r="50" fill="none" stroke="rgba(16,185,129,0.5)" stroke-width="1.3" stroke-dasharray="18 8" />
+                </svg>
+                <button type="button" class="avatar-portrait-btn" id="openAvatarPickerBtn" title="Choose your anime companion">
+                  <img src="./assets/characters/shikamaru.jpg" alt="Shikamaru" class="avatar-portrait-img" id="heroAvatarImg" />
+                </button>
+              </div>
+              <div class="hero-avatar-meta">
+                <span class="hero-avatar-name" id="heroAvatarName">Shikamaru</span>
+              </div>
+            </div>
           </div>
 
           <div class="kpi-grid">
-            <div class="card kpi-card">
+            <div class="card card-themed kpi-card" id="kpiRankCard" style="--card-bg-img: url('./assets/characters/shikamaru.jpg')">
               <div class="kpi-label">Character Rank</div>
               <div class="kpi-value" id="kpiRank">Lvl 1 &bull; Initiate</div>
               <div class="kpi-sub" id="kpiXpToNext">250 XP to Level 2</div>
             </div>
-            <div class="card kpi-card">
+            <div class="card card-themed kpi-card" style="--card-bg-img: url('./assets/characters/spiderman.svg')">
               <div class="kpi-label">Active Best Streak</div>
               <div class="kpi-value" id="kpiBestStreak">0 days</div>
               <div class="kpi-sub" id="kpiTotalCheckins">0 total completions</div>
             </div>
-            <div class="card kpi-card">
+            <div class="card card-themed kpi-card" style="--card-bg-img: url('./assets/characters/asta.jpg')">
               <div class="kpi-label">Today's Fuel</div>
               <div class="kpi-value" id="kpiCalories">0 kcal</div>
               <div class="kpi-sub" id="kpiProtein">0g / 150g protein</div>
             </div>
-            <div class="card kpi-card">
+            <div class="card card-themed kpi-card" style="--card-bg-img: url('./assets/characters/ayanokoji.jpg')">
               <div class="kpi-label">7-Day Consistency</div>
               <div class="kpi-value" id="kpiWeeklyRate">0%</div>
               <div class="kpi-sub">Rolling discipline average</div>
@@ -152,11 +221,24 @@
           <!-- Daily Timeline Protocol -->
           <div class="card">
             <div class="card-header">
-              <div>
-                <h2>Daily Protocol Timeline</h2>
-                <p class="card-sub">Morning, Afternoon, Evening, Night &amp; Others</p>
+              <div class="header-title-wrap">
+                <div class="header-anim-icon icon-cyan" aria-hidden="true">
+                  <svg viewBox="0 0 28 28">
+                    <circle class="anim-pulse-ring" cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.4" />
+                    <path d="M9 14.5l3.2 3.2L19.5 10.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+                <div>
+                  <h2>Today&apos;s Quests</h2>
+                  <p class="card-sub">One day at a time. Keep building your streak.</p>
+                </div>
               </div>
               <div class="header-actions">
+                <div class="quest-filters" role="tablist" aria-label="Filter today's quests">
+                  <button type="button" class="quest-filter active" data-dashboard-filter="todo" role="tab" aria-selected="true">To-do <span id="questTodoCount">0</span></button>
+                  <button type="button" class="quest-filter" data-dashboard-filter="done" role="tab" aria-selected="false">Done <span id="questDoneCount">0</span></button>
+                  <button type="button" class="quest-filter" data-dashboard-filter="skipped" role="tab" aria-selected="false">Skipped <span id="questSkippedCount">0</span></button>
+                </div>
                 <button class="btn btn-sm btn-secondary" id="addPlanTaskBtn">+ Add Slot</button>
               </div>
             </div>
@@ -165,32 +247,58 @@
 
           <!-- Right Column: 7-Day Pulse + Top Streaks + Active Goals -->
           <div class="stack-col">
-            <div class="card">
+            <div class="card card-themed" style="--card-bg-img: url('./assets/characters/ayanokoji.jpg')">
               <div class="card-header">
-                <div>
-                  <h2>7-Day Discipline Pulse</h2>
-                  <p class="card-sub">Daily completion rate over the past week</p>
+                <div class="header-title-wrap">
+                  <div class="header-anim-icon icon-emerald" aria-hidden="true">
+                    <svg viewBox="0 0 28 28">
+                      <rect class="eq-bar eq-1" x="5" y="13" width="3.5" height="10" rx="1.5" fill="currentColor" />
+                      <rect class="eq-bar eq-2" x="12" y="7" width="3.5" height="16" rx="1.5" fill="currentColor" />
+                      <rect class="eq-bar eq-3" x="19" y="10" width="3.5" height="13" rx="1.5" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h2>7-Day Discipline Pulse</h2>
+                    <p class="card-sub">Daily completion rate over the past week</p>
+                  </div>
                 </div>
               </div>
               <div class="pulse-chart" id="weeklyPulseChart"></div>
             </div>
 
-            <div class="card">
+            <div class="card card-themed" style="--card-bg-img: url('./assets/characters/spiderman.svg')">
               <div class="card-header">
-                <div>
-                  <h2>Active Streaks</h2>
-                  <p class="card-sub">Synced automatically from your protocol check-ins</p>
+                <div class="header-title-wrap">
+                  <div class="header-anim-icon icon-amber" aria-hidden="true">
+                    <svg viewBox="0 0 28 28">
+                      <path class="flame-outer" d="M14 3.5c2.2 3.5 6.5 6.2 6.5 11.2a6.5 6.5 0 11-13 0c0-3 1.4-5.4 3.3-7.4.3 1.8 1.2 2.9 2.2 3.3C12.7 8 13.3 5.7 14 3.5z" fill="currentColor" opacity="0.28" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                      <path class="flame-inner" d="M14 11.5c1.3 1.8 3 3 3 5.2a3 3 0 11-6 0c0-1.6 1-3 3-5.2z" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h2>Active Streaks</h2>
+                    <p class="card-sub">Synced automatically from your protocol check-ins</p>
+                  </div>
                 </div>
                 <button class="btn btn-sm btn-ghost" data-jump="habits">Heatmaps</button>
               </div>
               <div class="habit-checklist" id="dashboardHabitsList"></div>
             </div>
 
-            <div class="card">
+            <div class="card card-themed" style="--card-bg-img: url('./assets/characters/sasuke.jpg')">
               <div class="card-header">
-                <div>
-                  <h2>Active Goals</h2>
-                  <p class="card-sub">Top long-term targets</p>
+                <div class="header-title-wrap">
+                  <div class="header-anim-icon icon-violet" aria-hidden="true">
+                    <svg viewBox="0 0 28 28">
+                      <circle cx="14" cy="14" r="10" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.45" />
+                      <circle class="anim-pulse-ring" cx="14" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="1.4" />
+                      <circle cx="14" cy="14" r="2" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h2>Active Goals</h2>
+                    <p class="card-sub">Top long-term targets</p>
+                  </div>
                 </div>
                 <button class="btn btn-sm btn-ghost" data-jump="goals">View All</button>
               </div>
@@ -204,11 +312,23 @@
       <section class="view" id="view-habits">
         <div class="card">
           <div class="card-header">
-            <div>
-              <h2>Streaks &amp; 28-Day Heatmaps</h2>
-              <p class="card-sub">Every protocol quest automatically builds its streak and 28-day heatmap here</p>
+            <div class="header-title-wrap">
+              <div class="header-anim-icon icon-amber" aria-hidden="true">
+                <svg viewBox="0 0 28 28">
+                  <path class="flame-outer" d="M14 3.5c2.2 3.5 6.5 6.2 6.5 11.2a6.5 6.5 0 11-13 0c0-3 1.4-5.4 3.3-7.4.3 1.8 1.2 2.9 2.2 3.3C12.7 8 13.3 5.7 14 3.5z" fill="currentColor" opacity="0.28" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                  <path class="flame-inner" d="M14 11.5c1.3 1.8 3 3 3 5.2a3 3 0 11-6 0c0-1.6 1-3 3-5.2z" fill="currentColor" />
+                </svg>
+              </div>
+              <div>
+                <h2>Streaks &amp; 28-Day Heatmaps</h2>
+                <p class="card-sub">Every protocol quest automatically builds its streak and 28-day heatmap here</p>
+              </div>
             </div>
             <div class="header-actions">
+              <div class="companion-chip" title="Daily Streak Spirit: Spider-Man">
+                <img src="./assets/characters/spiderman.svg" alt="Spider-Man" class="companion-chip-img" />
+                <span>Agility Mode</span>
+              </div>
               <select class="input select-sm" id="habitCategoryFilter" aria-label="Filter quests by category">
                 <option value="all">All Categories</option>
                 <option value="Mindset">Mindset</option>
@@ -228,9 +348,18 @@
       <section class="view" id="view-goals">
         <div class="card">
           <div class="card-header">
-            <div>
-              <h2>Goals &amp; Milestone Roadmap</h2>
-              <p class="card-sub">Track measurable outcomes and break big targets into milestones</p>
+            <div class="header-title-wrap">
+              <div class="header-anim-icon icon-violet" aria-hidden="true">
+                <svg viewBox="0 0 28 28">
+                  <circle cx="14" cy="14" r="10" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.45" />
+                  <circle class="anim-pulse-ring" cx="14" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="1.4" />
+                  <circle cx="14" cy="14" r="2" fill="currentColor" />
+                </svg>
+              </div>
+              <div>
+                <h2>Goals &amp; Milestone Roadmap</h2>
+                <p class="card-sub">Track measurable outcomes and break big targets into milestones</p>
+              </div>
             </div>
             <button class="btn btn-primary btn-sm" id="addGoalBtn">+ New Goal</button>
           </div>
@@ -241,11 +370,23 @@
       <!-- VIEW: FOCUS & DETOX -->
       <section class="view" id="view-focus">
         <div class="focus-layout">
-          <div class="card focus-timer-card">
+          <div class="card card-themed focus-timer-card" id="focusTimerCard" style="--card-bg-img: url('./assets/characters/ayanokoji.jpg')">
             <div class="card-header">
-              <div>
-                <h2>Deep Focus Timer</h2>
-                <p class="card-sub">Lock in distraction-free sprints and earn XP per completed block</p>
+              <div class="header-title-wrap">
+                <div class="header-anim-icon icon-cyan" aria-hidden="true">
+                  <svg viewBox="0 0 28 28">
+                    <circle class="anim-spin-slow" cx="14" cy="14" r="10.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 4" />
+                    <path d="M14 9v5.2l3.2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <div>
+                  <h2>Deep Focus Timer</h2>
+                  <p class="card-sub">Lock in distraction-free sprints and earn XP per completed block</p>
+                </div>
+              </div>
+              <div class="companion-chip" title="Monk Mode Strategist: Ayanokoji">
+                <img src="./assets/characters/ayanokoji.jpg" alt="Ayanokoji" class="companion-chip-img" />
+                <span>Ayanokoji</span>
               </div>
             </div>
             <div class="timer-presets">
@@ -254,7 +395,20 @@
               <button class="chip" data-mins="60">60m Monk Mode</button>
               <button class="chip" data-mins="10">10m Quick Win</button>
             </div>
-            <div class="timer-display" id="focusTimerDisplay">25:00</div>
+            <div class="focus-chrono-wrap">
+              <svg class="focus-chrono-svg" viewBox="0 0 190 190" aria-hidden="true">
+                <defs>
+                  <linearGradient id="focusRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#22d3ee" />
+                    <stop offset="100%" stop-color="#10b981" />
+                  </linearGradient>
+                </defs>
+                <circle class="focus-chrono-orbit" cx="95" cy="95" r="89" />
+                <circle class="focus-chrono-bg" cx="95" cy="95" r="80" />
+                <circle class="focus-chrono-fg" id="focusRingCircle" cx="95" cy="95" r="80" stroke-dasharray="502.65" stroke-dashoffset="0" />
+              </svg>
+              <div class="timer-display" id="focusTimerDisplay">25:00</div>
+            </div>
             <input type="text" class="input timer-intent" id="focusIntentInput" placeholder="What single task are you locking in on?" />
             <div class="timer-controls">
               <button class="btn btn-primary" id="startTimerBtn">Start Focus</button>
@@ -266,11 +420,23 @@
 
           <div class="stack-col">
             <!-- Earn Your Scroll Detox Gate -->
-            <div class="card">
+            <div class="card card-themed" style="--card-bg-img: url('./assets/characters/sasuke.jpg')">
               <div class="card-header">
-                <div>
-                  <h2>"Earn Your Scroll" Detox Gate</h2>
-                  <p class="card-sub">Simulate Critique's app-blocker friction: complete a physical or breath rep before opening a distraction</p>
+                <div class="header-title-wrap">
+                  <div class="header-anim-icon icon-rose" aria-hidden="true">
+                    <svg viewBox="0 0 28 28">
+                      <path d="M14 4l8 3.2v6.3c0 5-3.4 9.2-8 10.5-4.6-1.3-8-5.5-8-10.5V7.2L14 4z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                      <path class="anim-pulse-ring" d="M11 14l2.2 2.2 4-4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h2>"Earn Your Scroll" Detox Gate</h2>
+                    <p class="card-sub">Simulate Critique's app-blocker friction: complete a physical or breath rep before opening a distraction</p>
+                  </div>
+                </div>
+                <div class="companion-chip" title="Discipline Guard: Sasuke">
+                  <img src="./assets/characters/sasuke.jpg" alt="Sasuke" class="companion-chip-img" />
+                  <span>Sasuke</span>
                 </div>
               </div>
               <div class="detox-box">
@@ -293,17 +459,29 @@
             </div>
 
             <!-- Guided Box Breathing -->
-            <div class="card">
+            <div class="card card-themed" style="--card-bg-img: url('./assets/characters/shikamaru.jpg')">
               <div class="card-header">
-                <div>
-                  <h2>Box Breathing Pacer (4-4-4-4)</h2>
-                  <p class="card-sub">Reset nervous system &amp; regain composure</p>
+                <div class="header-title-wrap">
+                  <div class="header-anim-icon icon-cyan" aria-hidden="true">
+                    <svg viewBox="0 0 28 28">
+                      <circle class="anim-pulse-ring" cx="14" cy="14" r="9.5" fill="none" stroke="currentColor" stroke-width="1.4" />
+                      <circle cx="14" cy="14" r="4.5" fill="currentColor" opacity="0.55" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h2>Box Breathing Pacer (4-4-4-4)</h2>
+                    <p class="card-sub">Reset nervous system &amp; regain composure</p>
+                  </div>
                 </div>
                 <button class="btn btn-sm btn-secondary" id="toggleBreathBtn">Start Pacer</button>
               </div>
               <div class="breath-widget">
-                <div class="breath-orb" id="breathOrb">
-                  <span id="breathPhaseText">Ready</span>
+                <div class="breath-aura" id="breathAura">
+                  <span class="breath-ripple breath-ripple-1"></span>
+                  <span class="breath-ripple breath-ripple-2"></span>
+                  <div class="breath-orb" id="breathOrb">
+                    <span id="breathPhaseText">Ready</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -311,45 +489,169 @@
         </div>
       </section>
 
-      <!-- VIEW: BODY & FUEL -->
-      <section class="view" id="view-body">
+      <!-- VIEW: NUTRITION -->
+      <section class="view" id="view-nutrition">
         <div class="body-layout">
           <!-- Nutrition -->
-          <div class="card">
+          <div class="card card-themed" style="--card-bg-img: url('./assets/characters/asta.jpg')">
             <div class="card-header">
-              <div>
-                <h2>Nutrition &amp; Macros</h2>
-                <p class="card-sub">Fast daily meal and macro tracking</p>
+              <div class="header-title-wrap">
+                <div class="header-anim-icon icon-amber" aria-hidden="true">
+                  <svg viewBox="0 0 28 28">
+                    <path class="flame-outer" d="M14 4c3 3.4 6 6.4 6 10.6a6 6 0 11-12 0c0-3.2 2.2-6.2 6-10.6z" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.5" />
+                    <circle class="flame-inner" cx="14" cy="15.5" r="2.6" fill="currentColor" />
+                  </svg>
+                </div>
+                <div>
+                  <h2>Nutrition &amp; Macros</h2>
+                  <p class="card-sub">Fast daily meal and macro tracking</p>
+                </div>
               </div>
-              <button class="btn btn-sm btn-primary" id="addMealBtn">+ Log Meal</button>
+              <div class="header-actions">
+                <div class="companion-chip" title="Relentless Fuel: Asta">
+                  <img src="./assets/characters/asta.jpg" alt="Asta" class="companion-chip-img" />
+                  <span>Asta</span>
+                </div>
+                <button class="btn btn-sm btn-primary" id="addMealBtn">+ Log Meal</button>
+              </div>
             </div>
             <div class="macro-bars" id="macroBarsContainer"></div>
             <div class="log-list" id="mealsList"></div>
           </div>
+        </div>
+      </section>
 
-          <!-- Workouts -->
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2>Workout &amp; Sets Logger</h2>
-                <p class="card-sub">Log lifts, reps, cardio, and strength progression</p>
+      <!-- VIEW: WORKOUT -->
+      <section class="view" id="view-workout">
+        <div class="workout-page-stack">
+          <div class="body-layout">
+            <!-- Workouts -->
+            <div class="card card-themed" style="--card-bg-img: url('./assets/characters/inosuke.jpg')">
+              <div class="card-header">
+                <div class="header-title-wrap">
+                  <div class="header-anim-icon icon-emerald" aria-hidden="true">
+                    <svg viewBox="0 0 28 28">
+                      <path class="anim-pulse-line" d="M4 15h4l2.5-6 3.5 11 3-7 2 2h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h2>Workout &amp; Sets Logger</h2>
+                    <p class="card-sub">Log lifts, reps, cardio, and strength progression</p>
+                  </div>
+                </div>
+                <div class="header-actions">
+                  <div class="companion-chip" title="Beast Mode Training: Inosuke">
+                    <img src="./assets/characters/inosuke.jpg" alt="Inosuke" class="companion-chip-img" />
+                    <span>Inosuke</span>
+                  </div>
+                  <button class="btn btn-sm btn-primary" id="addWorkoutBtn">+ Log Workout</button>
+                </div>
               </div>
-              <button class="btn btn-sm btn-primary" id="addWorkoutBtn">+ Log Workout</button>
+              <div class="log-list" id="workoutsList"></div>
             </div>
-            <div class="log-list" id="workoutsList"></div>
           </div>
+
+          <div class="card workout-plan-card">
+            <div class="card-header">
+              <div class="header-title-wrap">
+                <div class="header-anim-icon icon-cyan" aria-hidden="true">
+                  <svg viewBox="0 0 28 28" fill="none"><path d="M4 6h20M6 3v6M22 3v6M5 11h18v13H5zM9 15h4M9 19h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div>
+                  <h2>Weekly Training Plan</h2>
+                  <p class="card-sub">Your default sessions are editable and saved on this device.</p>
+                </div>
+              </div>
+              <div class="header-actions">
+                <button class="btn btn-sm btn-ghost" id="restoreWorkoutPlanBtn">Restore Defaults</button>
+                <button class="btn btn-sm btn-secondary" id="addWorkoutSessionBtn">+ Add Session</button>
+                <button class="icon-btn workout-plan-toggle" id="toggleWorkoutPlanBtn" type="button" aria-label="Collapse weekly training plan" title="Collapse" aria-expanded="true" aria-controls="workoutPlanList"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 7.5l4 4 4-4" /></svg></button>
+              </div>
+            </div>
+            <div class="workout-plan-grid" id="workoutPlanList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: BOOKS -->
+      <section class="view" id="view-books">
+        <div class="card">
+          <div class="card-header">
+            <div class="header-title-wrap">
+              <div class="header-anim-icon icon-cyan" aria-hidden="true">
+                <svg viewBox="0 0 28 28" fill="none"><path d="M5 5.5A2.5 2.5 0 017.5 3H23v20H7.5A2.5 2.5 0 015 20.5zM5 5.5v15M9 8h9M9 12h9M9 16h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <h2>Reading List</h2>
+                <p class="card-sub">Track what you’re reading and how far you’ve made it.</p>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="addBookBtn">+ Add Book</button>
+          </div>
+          <div class="book-summary" id="bookSummary"></div>
+          <div class="books-grid" id="booksList"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-journal">
+        <div class="card">
+          <div class="card-header"><div><h2>Journal</h2><p class="card-sub">Capture reflections, progress, and lessons from your day.</p></div></div>
+          <form class="stack-form personal-entry-form" id="journalForm">
+            <input class="input" name="title" maxlength="120" placeholder="Entry title (optional)" aria-label="Entry title" />
+            <textarea class="input" name="body" rows="5" required placeholder="Write your journal entry..."></textarea>
+            <div class="header-actions"><button class="btn btn-primary" type="submit">Save Entry</button><button class="btn btn-ghost" type="button" data-cancel-edit="journal" hidden>Cancel Edit</button></div>
+          </form>
+          <div class="personal-entry-list" id="journalList"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-brainstorming">
+        <div class="card">
+          <div class="card-header"><div><h2>Brainstorming</h2><p class="card-sub">Save ideas, questions, and possibilities before they slip away.</p></div></div>
+          <form class="stack-form personal-entry-form" id="brainstormForm">
+            <input class="input" name="title" maxlength="120" required placeholder="Idea or topic" aria-label="Idea or topic" />
+            <textarea class="input" name="body" rows="4" placeholder="Add details, rough notes, or next steps..."></textarea>
+            <div class="header-actions"><button class="btn btn-primary" type="submit">Save Idea</button><button class="btn btn-ghost" type="button" data-cancel-edit="brainstorm" hidden>Cancel Edit</button></div>
+          </form>
+          <div class="personal-entry-list" id="brainstormList"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-todo">
+        <div class="card">
+          <div class="card-header"><div><h2>To-Do List</h2><p class="card-sub">Keep your next actions clear and manageable.</p></div></div>
+          <form class="todo-add-form" id="todoForm">
+            <input class="input" name="title" maxlength="160" required placeholder="What needs to get done?" aria-label="New task" />
+            <input class="input" name="dueDate" type="date" aria-label="Due date (optional)" />
+            <button class="btn btn-primary" type="submit">Add Task</button>
+          </form>
+          <div class="todo-status-tabs" role="tablist" aria-label="Filter tasks by status">
+            <button class="todo-status-tab active" type="button" role="tab" aria-selected="true" data-todo-tab="todo">Yet to do <span data-todo-count>0</span></button>
+            <button class="todo-status-tab" type="button" role="tab" aria-selected="false" data-todo-tab="inProgress">In progress <span data-todo-count>0</span></button>
+            <button class="todo-status-tab" type="button" role="tab" aria-selected="false" data-todo-tab="done">Done <span data-todo-count>0</span></button>
+          </div>
+          <div class="personal-entry-list" id="todoList"></div>
         </div>
       </section>
 
       <!-- VIEW: SETTINGS -->
       <section class="view" id="view-settings">
         <div class="settings-grid">
-          <div class="card">
+          <div class="card card-themed" id="settingsProfileCard" style="--card-bg-img: url('./assets/characters/shikamaru.jpg')">
             <div class="card-header">
-              <div>
-                <h2>Profile &amp; Daily Targets</h2>
-                <p class="card-sub">Customize your personal benchmarks</p>
+              <div class="header-title-wrap">
+                <div class="header-anim-icon icon-cyan" aria-hidden="true">
+                  <svg viewBox="0 0 28 28">
+                    <circle class="anim-spin-slow" cx="14" cy="14" r="9.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 3" />
+                    <circle cx="14" cy="14" r="4" fill="none" stroke="currentColor" stroke-width="1.6" />
+                  </svg>
+                </div>
+                <div>
+                  <h2>Profile &amp; Daily Targets</h2>
+                  <p class="card-sub">Customize your personal benchmarks</p>
+                </div>
               </div>
+              <button class="btn btn-sm btn-secondary" id="settingsAvatarBtn">Choose Character</button>
             </div>
             <form id="settingsForm" class="stack-form">
               <label class="field-label" for="settingName">Display Name</label>
@@ -379,13 +681,27 @@
 
               <button class="btn btn-primary" type="submit">Save Profile &amp; Targets</button>
             </form>
+            <div class="app-icon-settings">
+              <div><strong>Application Icon</strong><p class="card-sub">Upload an icon for the app branding and browser tab.</p></div>
+              <img src="./icons/icon-192.png?v=3" id="appIconPreview" alt="Current application icon" />
+              <label class="btn btn-secondary file-btn">Upload Image<input type="file" id="appIconUpload" accept="image/*" hidden /></label>
+              <button class="btn btn-ghost" type="button" id="resetAppIconBtn">Use Default</button>
+            </div>
           </div>
 
-          <div class="card">
+          <div class="card card-themed" style="--card-bg-img: url('./assets/characters/sasuke.jpg')">
             <div class="card-header">
-              <div>
-                <h2>Backup &amp; Data Ownership</h2>
-                <p class="card-sub">Everything lives privately in this browser. Export anytime.</p>
+              <div class="header-title-wrap">
+                <div class="header-anim-icon icon-emerald" aria-hidden="true">
+                  <svg viewBox="0 0 28 28">
+                    <rect x="6" y="8" width="16" height="12" rx="3" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="1.5" />
+                    <circle class="anim-pulse-ring" cx="14" cy="14" r="3" fill="currentColor" />
+                  </svg>
+                </div>
+                <div>
+                  <h2>Backup &amp; Data Ownership</h2>
+                  <p class="card-sub">Everything lives privately in this browser. Export anytime.</p>
+                </div>
               </div>
             </div>
             <div class="backup-actions">
@@ -402,6 +718,10 @@
       </section>
     </main>
   </div>
+
+  <!-- Floating XP & Level-Up Effects -->
+  <div class="xp-float-layer" id="xpFloatLayer" aria-hidden="true"></div>
+  <div class="levelup-banner" id="levelUpBanner" aria-live="polite" aria-hidden="true"></div>
 
   <!-- Reusable Modal -->
   <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">

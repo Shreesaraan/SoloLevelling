@@ -4,17 +4,33 @@
   const STORAGE_KEY = "sololevelling_os_v3";
   const SLOT_ORDER = ["Morning", "Afternoon", "Evening", "Night", "Others"];
 
-  const LEVELS = [
-    { level: 1, name: "Initiate", minXp: 0 },
-    { level: 2, name: "Contender", minXp: 250 },
-    { level: 3, name: "Disciplined", minXp: 600 },
-    { level: 4, name: "Operator", minXp: 1100 },
-    { level: 5, name: "Vanguard", minXp: 1750 },
-    { level: 6, name: "Relentless", minXp: 2550 },
-    { level: 7, name: "Architect", minXp: 3500 },
-    { level: 8, name: "Exemplar", minXp: 4650 },
-    { level: 9, name: "Sovereign", minXp: 6000 },
-    { level: 10, name: "Apex", minXp: 7600 }
+  const RANK_TIERS = ["Initiate", "Contender", "Disciplined", "Operator", "Vanguard", "Relentless", "Architect", "Exemplar", "Sovereign", "Apex"];
+  const ROMAN_LEVELS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+  const LEVELS = Array.from({ length: 100 }, (_, index) => {
+    const level = index + 1;
+    let minXp;
+    if (level <= 10) {
+      minXp = [0, 250, 600, 1100, 1750, 2550, 3500, 4650, 6000, 7600][index];
+    } else {
+      const steps = level - 10;
+      minXp = 7600 + steps * 900 + 15 * steps * (steps - 1) / 2;
+    }
+    return {
+      level,
+      name: `${RANK_TIERS[Math.floor(index / 10)]} ${ROMAN_LEVELS[index % 10]}`,
+      minXp
+    };
+  });
+
+  const STREAK_MILESTONES = [
+    { days: 1, label: "1 day" },
+    { days: 7, label: "1 week" },
+    { days: 14, label: "2 weeks" },
+    { days: 30, label: "1 month" },
+    { days: 60, label: "2 months" },
+    { days: 90, label: "3 months" },
+    { days: 180, label: "6 months" },
+    { days: 365, label: "1 year" }
   ];
 
   function localDateKey(d = new Date()) {
@@ -34,6 +50,120 @@
     return `${prefix}_${Math.random().toString(36).slice(2, 9)}_${Date.now().toString(36)}`;
   }
 
+  function buildDefaultWorkoutPlan() {
+    const session = (id, day, time, title, activities, note = "", optional = false) => ({
+      id, day, time, title, activities, note, optional
+    });
+    const activity = (name, prescription, sets) => ({ name, prescription, sets });
+    return [
+      session("mon-am", "Monday", "Morning", "Easy Run", [
+        activity("Brisk walk warm-up", "5 min", "1"),
+        activity("Easy-paced run", "3–4 km", "1"),
+        activity("Walking cool-down", "5 min", "1"),
+        activity("Standing calf stretch", "30 sec/side", "2"),
+        activity("Hip flexor stretch", "30 sec/side", "2")
+      ]),
+      session("mon-pm", "Monday", "Evening", "Travel & Recovery", [
+        activity("Gentle neck rotations", "10 reps", "1"),
+        activity("Shoulder rolls", "15 reps", "1"),
+        activity("Standing hip extensions", "10/side", "1"),
+        activity("Calf raises", "15 reps", "1"),
+        activity("Gentle walking, if possible", "5 min", "1")
+      ], "Keep this session optional. Prioritise travel and sleep.", true),
+      session("tue-am", "Tuesday", "Morning", "Complete Rest", [
+        activity("Sleep and recovery", "As needed", "1"),
+        activity("Normal walking", "Comfortable", "—"),
+        activity("Hydration", "Throughout morning", "—")
+      ]),
+      session("tue-pm", "Tuesday", "Evening", "Upper Body Calisthenics", [
+        activity("Shoulder circles", "15 reps", "2"),
+        activity("Pull-ups", "6–8 reps", "3"),
+        activity("Push-ups", "12–15 reps", "3"),
+        activity("Resistance band rows", "12 reps", "3"),
+        activity("Pike push-ups", "6–8 reps", "2"),
+        activity("Band face pulls", "15 reps", "2"),
+        activity("Dead bugs", "10/side", "2")
+      ], "Keep this session light if travel fatigue is high. Skip it if you're exhausted.", true),
+      session("wed-am", "Wednesday", "Morning", "Mobility & Recovery", [
+        activity("Cat-cow", "10 reps", "2"),
+        activity("Pelvic tilts", "12 reps", "2"),
+        activity("Glute bridges", "12 reps", "2"),
+        activity("Bird dogs", "8/side", "2"),
+        activity("Hip flexor stretch", "30 sec/side", "2"),
+        activity("Gentle walking", "10–15 min", "1")
+      ]),
+      session("wed-pm", "Wednesday", "Evening", "Complete Rest", [
+        activity("Travel recovery", "As needed", "1"),
+        activity("Gentle walking, if comfortable", "5–10 min", "1"),
+        activity("Hydration", "Throughout evening", "—"),
+        activity("Sleep", "7–9 hours", "1")
+      ]),
+      session("thu-am", "Thursday", "Morning", "Running Intervals", [
+        activity("Easy warm-up jog", "1 km", "1"),
+        activity("Dynamic leg swings", "10/side", "2"),
+        activity("Controlled faster running", "1 min", "4"),
+        activity("Easy jogging / walking recovery", "2 min", "4"),
+        activity("Cool-down jog", "500 m", "1"),
+        activity("Walking", "5 min", "1")
+      ], "Run the faster intervals at a controlled effort, not an all-out sprint. If your knee hurts, replace this with an easy walk."),
+      session("thu-pm", "Thursday", "Evening", "Lower Body Strength", [
+        activity("Glute bridges", "15 reps", "3"),
+        activity("Supported split squats", "8/side", "2"),
+        activity("Resistance band Romanian deadlifts", "12 reps", "2"),
+        activity("Band hamstring curls", "12 reps", "2"),
+        activity("Standing calf raises", "15 reps", "3"),
+        activity("Side plank", "20–30 sec/side", "2")
+      ], "Keep the resistance moderate, particularly after morning intervals. Avoid any movement that triggers knee or lower-back pain."),
+      session("fri-am", "Friday", "Morning", "Recovery Run", [
+        activity("Walking warm-up", "5 min", "1"),
+        activity("Very easy run", "2–3 km", "1"),
+        activity("Walking cool-down", "5 min", "1"),
+        activity("Calf stretch", "30 sec/side", "2"),
+        activity("Hamstring stretch", "30 sec/side", "2")
+      ], "This run is optional. Skip it if your legs feel fatigued or your knee is uncomfortable.", true),
+      session("fri-pm", "Friday", "Evening", "Upper Body Strength", [
+        activity("Pull-ups", "6–8 reps", "3"),
+        activity("Push-ups", "12–15 reps", "3"),
+        activity("Resistance band chest press", "12 reps", "3"),
+        activity("Resistance band rows", "12 reps", "3"),
+        activity("Band lateral raises", "12 reps", "2"),
+        activity("Band bicep curls", "12 reps", "2"),
+        activity("Band tricep extensions", "12 reps", "2")
+      ], "Leave 2–3 repetitions in reserve rather than training to failure."),
+      session("sat-am", "Saturday", "Morning", "Long Easy Run", [
+        activity("Walking warm-up", "5 min", "1"),
+        activity("Easy long-distance run", "5–7 km", "1"),
+        activity("Walking cool-down", "5 min", "1"),
+        activity("Calf stretch", "30 sec/side", "2"),
+        activity("Hip flexor stretch", "30 sec/side", "2")
+      ], "Maintain a conversational pace. Increase distance gradually only when your knee remains comfortable."),
+      session("sat-pm", "Saturday", "Evening", "Full Body Mobility", [
+        activity("Cat-cow", "10 reps", "2"),
+        activity("Thoracic rotations", "10/side", "2"),
+        activity("Hip flexor stretch", "30 sec/side", "2"),
+        activity("Hamstring stretch", "30 sec/side", "2"),
+        activity("Glute stretch", "30 sec/side", "2"),
+        activity("Ankle mobility", "15 reps/side", "2"),
+        activity("Child's pose", "30 sec", "2")
+      ]),
+      session("sun-am", "Sunday", "Morning", "Rest & Active Recovery", [
+        activity("Comfortable walking", "15–20 min", "1"),
+        activity("Gentle mobility", "5–10 min", "1"),
+        activity("Foam rolling, if comfortable", "5 min", "1")
+      ], "No structured running or strength training."),
+      session("sun-pm", "Sunday", "Evening", "Full Body Calisthenics & Core", [
+        activity("Scapular pull-ups", "8–10 reps", "2"),
+        activity("Pull-ups", "5–6 reps", "2"),
+        activity("Push-ups", "10–12 reps", "2"),
+        activity("Bodyweight squats", "10 reps", "2"),
+        activity("Glute bridges", "15 reps", "2"),
+        activity("Dead bugs", "10/side", "2"),
+        activity("Bird dogs", "8/side", "2"),
+        activity("Hollow body hold", "15–20 sec", "2")
+      ], "Keep this session technique-focused rather than exhausting yourself before Monday.")
+    ];
+  }
+
   function escapeHtml(value) {
     return String(value ?? "")
       .replace(/&/g, "&amp;")
@@ -43,10 +173,50 @@
       .replace(/'/g, "&#39;");
   }
 
+  const CHARACTERS = [
+    {
+      id: "shikamaru",
+      name: "Shikamaru",
+      role: "Shadow Tactician",
+      img: "./assets/characters/shikamaru.jpg"
+    },
+    {
+      id: "inosuke",
+      name: "Inosuke",
+      role: "Beast Mode Drive",
+      img: "./assets/characters/inosuke.jpg"
+    },
+    {
+      id: "ayanokoji",
+      name: "Ayanokoji",
+      role: "Cold Focus Strategist",
+      img: "./assets/characters/ayanokoji.jpg"
+    },
+    {
+      id: "spiderman",
+      name: "Spider-Man",
+      role: "Unbroken Agility",
+      img: "./assets/characters/spiderman.svg"
+    },
+    {
+      id: "sasuke",
+      name: "Sasuke",
+      role: "Precision & Discipline",
+      img: "./assets/characters/sasuke.jpg"
+    },
+    {
+      id: "asta",
+      name: "Asta",
+      role: "Relentless Will",
+      img: "./assets/characters/asta.jpg"
+    }
+  ];
+
   function buildDemoState() {
     return {
       profile: {
         name: "You",
+        avatar: "shikamaru",
         xp: 0,
         calorieTarget: 2200,
         proteinTarget: 150,
@@ -201,7 +371,7 @@
           milestones: [
             { id: "m_1", text: "7 consecutive days waking up before 6 AM", done: false },
             { id: "m_2", text: "7 consecutive days under 4 hrs screen time", done: false },
-            { id: "m_3", text: "Reach Level 5 (Vanguard)", done: false }
+            { id: "m_3", text: "Reach Level 5", done: false }
           ]
         },
         {
@@ -219,7 +389,12 @@
       focusByDate: {},
       detoxLogs: [],
       mealsByDate: {},
-      workouts: []
+      workouts: [],
+      books: [],
+      journalEntries: [],
+      brainstorms: [],
+      todoItems: [],
+      workoutPlan: buildDefaultWorkoutPlan()
     };
   }
 
@@ -227,6 +402,7 @@
     return {
       profile: {
         name: "You",
+        avatar: "shikamaru",
         xp: 0,
         calorieTarget: 2200,
         proteinTarget: 150,
@@ -238,7 +414,12 @@
       focusByDate: {},
       detoxLogs: [],
       mealsByDate: {},
-      workouts: []
+      workouts: [],
+      books: [],
+      journalEntries: [],
+      brainstorms: [],
+      todoItems: [],
+      workoutPlan: buildDefaultWorkoutPlan()
     };
   }
 
@@ -254,21 +435,145 @@
 
   function normalizeState(s) {
     const base = buildBlankState();
+    const normalized = { ...base, ...s };
+    delete normalized.programStartDate;
     return {
-      ...base,
-      ...s,
+      ...normalized,
       profile: { ...base.profile, ...(s.profile || {}) },
       quests: Array.isArray(s.quests) ? s.quests : [],
       goals: Array.isArray(s.goals) ? s.goals : [],
       focusByDate: s.focusByDate && typeof s.focusByDate === "object" ? s.focusByDate : {},
       detoxLogs: Array.isArray(s.detoxLogs) ? s.detoxLogs : [],
       mealsByDate: s.mealsByDate && typeof s.mealsByDate === "object" ? s.mealsByDate : {},
-      workouts: Array.isArray(s.workouts) ? s.workouts : []
+      workouts: Array.isArray(s.workouts) ? s.workouts : [],
+      books: Array.isArray(s.books) ? s.books : [],
+      journalEntries: Array.isArray(s.journalEntries) ? s.journalEntries : [],
+      brainstorms: Array.isArray(s.brainstorms) ? s.brainstorms : [],
+      todoItems: Array.isArray(s.todoItems) ? s.todoItems.map((item) => {
+        const status = ["todo", "inProgress", "done"].includes(item.status) ? item.status : (item.done ? "done" : "todo");
+        return { ...item, status, done: status === "done" };
+      }) : [],
+      workoutPlan: Array.isArray(s.workoutPlan) ? s.workoutPlan : base.workoutPlan
     };
   }
 
   let state = loadState();
   let currentView = "dashboard";
+  let dashboardTaskFilter = "todo";
+  let todoStatusFilter = "todo";
+  let lastClickPoint = null;
+  let justCompletedQuestId = null;
+  let justCompletedTimer = null;
+  let levelUpTimer = null;
+
+  const SLOT_ICONS = {
+    Morning: `<svg viewBox="0 0 20 20" fill="none"><path d="M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="anim-pulse-ring" d="M6 14a4 4 0 018 0" fill="currentColor" opacity="0.28" stroke="currentColor" stroke-width="1.4"/><path d="M10 4v2M4.8 6.8l1.4 1.4M15.2 6.8l-1.4 1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    Afternoon: `<svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="3.4" fill="currentColor" opacity="0.28" stroke="currentColor" stroke-width="1.5"/><g class="anim-spin-slow" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/></g></svg>`,
+    Evening: `<svg viewBox="0 0 20 20" fill="none"><path d="M3 13h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M5.5 13a4.5 4.5 0 019 0" stroke="currentColor" stroke-width="1.5" opacity="0.8"/><path class="anim-pulse-ring" d="M4 16h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/></svg>`,
+    Night: `<svg viewBox="0 0 20 20" fill="none"><path d="M13.8 12.9A5.5 5.5 0 017.1 6.2a5.5 5.5 0 106.7 6.7z" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle class="anim-pulse-ring" cx="14.5" cy="5.5" r="1.2" fill="currentColor"/></svg>`,
+    Others: `<svg viewBox="0 0 20 20" fill="none"><polygon class="anim-spin-slow" points="10,3 15.5,10 10,17 4.5,10" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="10" cy="10" r="2" fill="currentColor"/></svg>`
+  };
+
+  function streakBadgeHtml(streak) {
+    const flame = streak > 0
+      ? `<svg class="streak-flame-svg" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c1.5 2.2 4 4 4 7a4 4 0 11-8 0c0-1.9.9-3.4 2.1-4.6.2 1.1.8 1.8 1.4 2.1.3-1.6.7-3 .5-4.5z" fill="currentColor"/></svg>`
+      : "";
+    return `<span class="streak-badge">${flame}${streak}d streak</span>`;
+  }
+
+  function glassDropletSvg(done) {
+    return `<svg class="glass-drop-icon" viewBox="0 0 16 16" aria-hidden="true"><path class="${done ? "glass-drop-wave" : ""}" d="M8 2.2C5.6 5.4 4.2 7.4 4.2 9.6a3.8 3.8 0 007.6 0c0-2.2-1.4-4.2-3.8-7.4z" fill="${done ? "currentColor" : "none"}" fill-opacity="${done ? "0.9" : "0"}" stroke="currentColor" stroke-width="1.4"/></svg>`;
+  }
+
+  function emptyStateHtml(message) {
+    return `
+      <div class="empty-state">
+        <svg class="empty-anim-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <circle cx="18" cy="18" r="13" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.5"/>
+          <circle class="anim-pulse-ring" cx="18" cy="18" r="6" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="18" cy="18" r="2" fill="currentColor"/>
+        </svg>
+        <span>${escapeHtml(message)}</span>
+      </div>
+    `;
+  }
+
+  function goalTrophyBadgeHtml() {
+    return `
+      <span class="goal-trophy-badge">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 1.8l1.8 3.7 4.1.6-3 2.9.7 4.1L8 11.2l-3.6 1.9.7-4.1-3-2.9 4.1-.6L8 1.8z" fill="currentColor"/>
+        </svg>
+        Cleared
+      </span>
+    `;
+  }
+
+  function spawnFloatingXp(amount) {
+    if (!amount || amount <= 0) return;
+    const layer = document.getElementById("xpFloatLayer");
+    if (!layer) return;
+    let x = window.innerWidth * 0.5;
+    let y = 110;
+    if (lastClickPoint) {
+      x = lastClickPoint.x;
+      y = lastClickPoint.y - 10;
+    } else {
+      const ring = document.getElementById("heroRingWrap");
+      if (ring) {
+        const rect = ring.getBoundingClientRect();
+        x = rect.left + rect.width / 2;
+        y = rect.top + 20;
+      }
+    }
+    const el = document.createElement("div");
+    el.className = "xp-float";
+    el.textContent = `+${amount} XP`;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 880);
+
+    const levelCard = document.getElementById("sidebarLevelCard");
+    if (levelCard) {
+      levelCard.classList.remove("xp-pulse");
+      void levelCard.offsetWidth;
+      levelCard.classList.add("xp-pulse");
+      setTimeout(() => levelCard.classList.remove("xp-pulse"), 650);
+    }
+  }
+
+  function showLevelUpBanner(levelInfo) {
+    const banner = document.getElementById("levelUpBanner");
+    if (!banner) return;
+    banner.innerHTML = `
+      <svg class="levelup-banner-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <circle class="anim-spin-slow" cx="18" cy="18" r="15" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <polygon points="18,6 28,12 28,24 18,30 8,24 8,12" fill="rgba(34,211,238,0.18)" stroke="currentColor" stroke-width="1.6"/>
+        <polygon points="18,11 23,18 18,25 13,18" fill="currentColor"/>
+      </svg>
+      <div>
+        <div class="levelup-banner-title">System Rank Up</div>
+        <div class="levelup-banner-sub">Level ${levelInfo.level} &bull; ${escapeHtml(levelInfo.name)}</div>
+      </div>
+    `;
+    banner.setAttribute("aria-hidden", "false");
+    banner.classList.add("show");
+    clearTimeout(levelUpTimer);
+    levelUpTimer = setTimeout(() => {
+      banner.classList.remove("show");
+      banner.setAttribute("aria-hidden", "true");
+    }, 3600);
+  }
+
+  function triggerRingCelebrate() {
+    const ring = document.getElementById("heroRingWrap");
+    if (!ring) return;
+    ring.classList.remove("ring-pop");
+    void ring.offsetWidth;
+    ring.classList.add("ring-pop");
+    setTimeout(() => ring.classList.remove("ring-pop"), 500);
+  }
 
   function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -294,10 +599,12 @@
     state.profile.xp = Math.max(0, state.profile.xp + amount);
     const newLevel = getLevelInfo(state.profile.xp).current;
     saveState();
-    if (amount > 0 && reason) {
-      toast(`+${amount} XP • ${reason}`);
+    if (amount > 0) {
+      spawnFloatingXp(amount);
+      if (reason) toast(`+${amount} XP • ${reason}`);
     }
     if (newLevel.level > prevLevel) {
+      showLevelUpBanner(newLevel);
       toast(`LEVEL UP! You reached Level ${newLevel.level}: ${newLevel.name}`);
     }
   }
@@ -312,6 +619,30 @@
       offset++;
     }
     return streak;
+  }
+
+  function getBestQuestStreak(quest) {
+    const dates = Object.keys(quest.logs || {}).filter((key) => /^\d{4}-\d{2}-\d{2}$/.test(key)).sort();
+    let best = 0;
+    let run = 0;
+    let previousUtc = null;
+    dates.forEach((key) => {
+      const [year, month, day] = key.split("-").map(Number);
+      const currentUtc = Date.UTC(year, month - 1, day);
+      run = previousUtc !== null && currentUtc - previousUtc === 86400000 ? run + 1 : 1;
+      best = Math.max(best, run);
+      previousUtc = currentUtc;
+    });
+    return best;
+  }
+
+  function getStreakMilestones(daysToCover) {
+    const milestones = [...STREAK_MILESTONES];
+    const finalYear = Math.floor(daysToCover / 365) + 1;
+    for (let year = 2; year <= finalYear; year++) {
+      milestones.push({ days: year * 365, label: `${year} years` });
+    }
+    return milestones;
   }
 
   function getDayCompletionRate(dateKey) {
@@ -349,11 +680,16 @@
   }
 
   const VIEW_TITLES = {
-    dashboard: "Command Center",
+    dashboard: "Your Journey",
     habits: "Streaks & Heatmaps",
     goals: "Goals & Roadmap",
     focus: "Focus & Detox",
-    body: "Body & Fuel",
+    nutrition: "Nutrition",
+    workout: "Workout",
+    books: "Books",
+    journal: "Journal",
+    brainstorming: "Brainstorming",
+    todo: "To-Do List",
     settings: "Settings & Backup"
   };
 
@@ -568,40 +904,133 @@
     );
   }
 
-  function showWorkoutModal() {
+  function workoutActivityRowHtml(activity = {}) {
+    return `
+      <div class="workout-exercise-input-row" data-exercise-editor-row>
+        <input class="input" data-exercise-name value="${escapeHtml(activity.name || "")}" placeholder="Exercise" aria-label="Exercise" />
+        <input class="input" data-exercise-prescription value="${escapeHtml(activity.prescription || "")}" placeholder="Duration / reps" aria-label="Duration or reps" />
+        <input class="input" data-exercise-sets value="${escapeHtml(activity.sets || "")}" placeholder="Sets" aria-label="Sets" />
+        <button type="button" class="icon-btn" data-remove-exercise-row aria-label="Remove exercise row">&times;</button>
+      </div>
+    `;
+  }
+
+  function setWorkoutActivityEditor(container, activities = []) {
+    const rows = activities.length ? activities : [{}];
+    container.innerHTML = `
+      <div class="workout-exercise-input-header" aria-hidden="true"><span>Exercise</span><span>Duration / reps</span><span>Sets</span><span></span></div>
+      <div class="workout-exercise-input-rows">${rows.map((activity) => workoutActivityRowHtml(activity)).join("")}</div>
+    `;
+  }
+
+  function bindWorkoutActivityEditor(body, editorId, addButtonId, activities = []) {
+    const editor = body.querySelector(`#${editorId}`);
+    setWorkoutActivityEditor(editor, activities);
+    body.querySelector(`#${addButtonId}`).addEventListener("click", () => {
+      editor.querySelector(".workout-exercise-input-rows").insertAdjacentHTML("beforeend", workoutActivityRowHtml());
+    });
+    editor.addEventListener("click", (event) => {
+      if (!event.target.closest("[data-remove-exercise-row]")) return;
+      event.target.closest("[data-exercise-editor-row]").remove();
+      if (!editor.querySelector("[data-exercise-editor-row]")) setWorkoutActivityEditor(editor);
+    });
+  }
+
+  function readWorkoutActivityEditor(container) {
+    return [...container.querySelectorAll("[data-exercise-editor-row]")].map((row) => ({
+      name: row.querySelector("[data-exercise-name]").value.trim(),
+      prescription: row.querySelector("[data-exercise-prescription]").value.trim(),
+      sets: row.querySelector("[data-exercise-sets]").value.trim()
+    })).filter((activity) => activity.name);
+  }
+
+  function workoutActivityTableHtml(activities) {
+    return `
+      <div class="workout-table-wrap">
+        <table class="workout-exercise-table">
+          <thead><tr><th>Exercise / Activity</th><th>Duration / Reps</th><th>Sets</th></tr></thead>
+          <tbody>${activities.map((item) => `
+            <tr><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.prescription)}</td><td>${escapeHtml(item.sets)}</td></tr>
+          `).join("")}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function showWorkoutModal(existing = null) {
+    const existingActivities = existing?.activities || (existing?.detail ? existing.detail.split(/\r?\n/).map((line) => {
+      const [name = "", prescription = "", sets = ""] = line.split(" — ");
+      return name ? { name, prescription, sets } : null;
+    }).filter(Boolean) : []);
     openModal(
-      "Log Workout Session",
+      existing ? "Edit Logged Workout" : "Log Workout Session",
       `
       <form id="workoutForm" class="stack-form">
         <div>
-          <label class="field-label">Session / Exercise</label>
-          <input class="input" name="name" required placeholder="e.g., Upper Push — Bench + OHP + Dips" />
+          <label class="field-label" for="workoutPlanSource">Start from a planned session</label>
+          <select class="input" id="workoutPlanSource" name="planSession">
+            <option value="" ${!existing?.planSession ? "selected" : ""}>Custom workout</option>
+            ${state.workoutPlan.map((session) => {
+              const label = `${session.day} ${session.time} — ${session.title}`;
+              return `<option value="${escapeHtml(session.id)}" ${existing?.planSession === label ? "selected" : ""}>${escapeHtml(label)}${session.optional ? " (Optional)" : ""}</option>`;
+            }).join("")}
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="workoutNameInput">Session / Exercise</label>
+          <input class="input" id="workoutNameInput" name="name" required value="${escapeHtml(existing?.name || "")}" placeholder="e.g., Upper Push — Bench + OHP + Dips" />
+        </div>
+        <div>
+          <label class="field-label">Exercises</label>
+          <div class="workout-exercise-editor" id="workoutLogExerciseEditor"></div>
+          <button class="btn btn-sm btn-ghost workout-add-row" type="button" id="addWorkoutLogExerciseBtn">+ Add Exercise Row</button>
         </div>
         <div class="form-row-2">
-          <div>
-            <label class="field-label">Volume / Sets &amp; Reps</label>
-            <input class="input" name="detail" required placeholder="e.g., 4x8 @ 70kg • 45m" />
-          </div>
-          <div>
-            <label class="field-label">Intensity (1-10)</label>
-            <input class="input" type="number" name="rpe" min="1" max="10" value="8" />
-          </div>
+          <div><label class="field-label" for="workoutNotesInput">Session notes</label><textarea class="input" id="workoutNotesInput" name="notes" rows="2" placeholder="Optional notes">${escapeHtml(existing?.notes || "")}</textarea></div>
+          <div><label class="field-label" for="workoutRpeInput">Intensity (1-10)</label><input class="input" id="workoutRpeInput" type="number" name="rpe" min="1" max="10" value="${Number(existing?.rpe) || 8}" /></div>
         </div>
-        <button class="btn btn-primary" type="submit">Log Workout (+45 XP)</button>
+        <button class="btn btn-primary" type="submit">${existing ? "Save Workout Changes" : "Log Workout (+45 XP)"}</button>
       </form>
       `,
       (body, close) => {
+        const source = body.querySelector("#workoutPlanSource");
+        const editor = body.querySelector("#workoutLogExerciseEditor");
+        bindWorkoutActivityEditor(body, "workoutLogExerciseEditor", "addWorkoutLogExerciseBtn", existingActivities);
+        source.addEventListener("change", () => {
+          const session = state.workoutPlan.find((item) => item.id === source.value);
+          if (!session) {
+            setWorkoutActivityEditor(editor);
+            body.querySelector("#workoutNameInput").value = "";
+            body.querySelector("#workoutNotesInput").value = "";
+            return;
+          }
+          setWorkoutActivityEditor(editor, session.activities || []);
+          body.querySelector("#workoutNameInput").value = session.title;
+          body.querySelector("#workoutNotesInput").value = session.note || "";
+        });
+
         body.querySelector("#workoutForm").addEventListener("submit", (e) => {
           e.preventDefault();
           const fd = new FormData(e.target);
-          state.workouts.unshift({
-            id: uid("wo"),
-            date: localDateKey(),
+          const activities = readWorkoutActivityEditor(editor);
+          if (!activities.length) return toast("Add at least one exercise row");
+          const plannedSession = state.workoutPlan.find((item) => item.id === fd.get("planSession"));
+          const payload = {
             name: fd.get("name").toString().trim(),
-            detail: fd.get("detail").toString().trim(),
-            rpe: Number(fd.get("rpe")) || 8
-          });
-          addXp(45, "Workout logged");
+            detail: activities.map((item) => `${item.name} — ${item.prescription} — ${item.sets}`).join("\n"),
+            activities,
+            notes: fd.get("notes").toString().trim(),
+            rpe: Number(fd.get("rpe")) || 8,
+            planSession: plannedSession ? `${plannedSession.day} ${plannedSession.time} — ${plannedSession.title}` : ""
+          };
+          if (existing) {
+            Object.assign(existing, payload);
+            saveState();
+            toast("Workout updated");
+          } else {
+            state.workouts.unshift({ id: uid("wo"), date: localDateKey(), ...payload });
+            addXp(45, "Workout logged");
+          }
           renderAll();
           close();
         });
@@ -609,11 +1038,124 @@
     );
   }
 
+  function showWorkoutSessionModal(existing = null) {
+    openModal(
+      existing ? "Edit Planned Session" : "Add Planned Session",
+      `
+      <form id="workoutPlanForm" class="stack-form">
+        <div class="form-row-2">
+          <label class="book-page-field">Day
+            <select class="input" name="day">${["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((day) => `<option value="${day}" ${existing?.day === day ? "selected" : ""}>${day}</option>`).join("")}</select>
+          </label>
+          <label class="book-page-field">Time
+            <select class="input" name="time"><option ${existing?.time === "Morning" ? "selected" : ""}>Morning</option><option ${existing?.time === "Evening" ? "selected" : ""}>Evening</option></select>
+          </label>
+        </div>
+        <div>
+          <label class="field-label" for="workoutPlanTitle">Session title</label>
+          <input class="input" id="workoutPlanTitle" name="title" required maxlength="120" value="${escapeHtml(existing?.title || "")}" placeholder="e.g., Easy Run" />
+        </div>
+        <label class="book-page-field"><span><input type="checkbox" name="optional" ${existing?.optional ? "checked" : ""} /> Optional / flexible session</span></label>
+        <div>
+          <label class="field-label">Exercises or activities</label>
+          <div class="workout-exercise-editor" id="workoutPlanExerciseEditor"></div>
+          <button class="btn btn-sm btn-ghost workout-add-row" type="button" id="addWorkoutPlanExerciseBtn">+ Add Exercise Row</button>
+        </div>
+        <div>
+          <label class="field-label" for="workoutPlanNote">Session notes</label>
+          <textarea class="input" id="workoutPlanNote" name="note" rows="3" placeholder="Travel, fatigue, or form notes">${escapeHtml(existing?.note || "")}</textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">${existing ? "Save Session" : "Add Session"}</button>
+        ${existing ? `<button type="button" class="btn btn-ghost" data-delete-plan-session="${escapeHtml(existing.id)}">Remove Session</button>` : ""}
+      </form>
+      `,
+      (body, close) => {
+        bindWorkoutActivityEditor(body, "workoutPlanExerciseEditor", "addWorkoutPlanExerciseBtn", existing?.activities || []);
+        body.querySelector("#workoutPlanForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const activities = readWorkoutActivityEditor(body.querySelector("#workoutPlanExerciseEditor"));
+          const payload = {
+            day: fd.get("day").toString(),
+            time: fd.get("time").toString(),
+            title: fd.get("title").toString().trim(),
+            activities,
+            note: fd.get("note").toString().trim(),
+            optional: fd.has("optional")
+          };
+          if (!payload.title) return;
+          if (existing) Object.assign(existing, payload);
+          else state.workoutPlan.push({ id: uid("plan"), ...payload });
+          saveState();
+          renderAll();
+          toast(existing ? "Planned session updated" : "Planned session added");
+          close();
+        });
+      }
+    );
+  }
+
+  function showBookModal() {
+    openModal(
+      "Add a Book",
+      `
+      <form id="bookForm" class="stack-form">
+        <div>
+          <label class="field-label" for="bookTitleInput">Book title</label>
+          <input class="input" id="bookTitleInput" name="title" required maxlength="120" placeholder="e.g., Atomic Habits" />
+        </div>
+        <div>
+          <label class="field-label" for="bookAuthorInput">Author</label>
+          <input class="input" id="bookAuthorInput" name="author" maxlength="100" placeholder="e.g., James Clear" />
+        </div>
+        <div>
+          <label class="field-label" for="bookPagesInput">Total pages</label>
+          <input class="input" id="bookPagesInput" name="totalPages" type="number" min="1" max="100000" required placeholder="320" />
+        </div>
+        <button class="btn btn-primary" type="submit">Add to Reading List</button>
+      </form>
+      `,
+      (body, close) => {
+        body.querySelector("#bookForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const title = fd.get("title").toString().trim();
+          const totalPages = Math.max(1, Number(fd.get("totalPages")) || 1);
+          if (!title) return;
+          state.books.unshift({
+            id: uid("book"),
+            title,
+            author: fd.get("author").toString().trim(),
+            totalPages,
+            pagesRead: 0,
+            status: "planned",
+            addedDate: localDateKey(),
+            finishedDate: ""
+          });
+          saveState();
+          renderAll();
+          toast("Book added to your reading list");
+          close();
+        });
+      }
+    );
+  }
+
+  function markJustCompleted(questId) {
+    justCompletedQuestId = questId;
+    clearTimeout(justCompletedTimer);
+    justCompletedTimer = setTimeout(() => {
+      justCompletedQuestId = null;
+    }, 600);
+    triggerRingCelebrate();
+  }
+
   function toggleQuestToday(questId) {
     const quest = state.quests.find((q) => q.id === questId);
     if (!quest) return;
     if (!quest.logs) quest.logs = {};
     const today = localDateKey();
+    if (!quest.skipLogs) quest.skipLogs = {};
 
     if (Array.isArray(quest.subchecksTemplate) && quest.subchecksTemplate.length) {
       const targetDone = !Boolean(quest.logs[today]);
@@ -623,8 +1165,13 @@
       quest.subchecksTemplate.forEach((t) => {
         quest.subchecksByDate[today][t.id] = targetDone;
       });
-      if (targetDone) quest.logs[today] = true;
-      else delete quest.logs[today];
+      if (targetDone) {
+        delete quest.skipLogs[today];
+        quest.logs[today] = true;
+        markJustCompleted(quest.id);
+      } else {
+        delete quest.logs[today];
+      }
       const delta = (targetDone ? quest.subchecksTemplate.length - prevChecked : -prevChecked) * 5;
       if (delta !== 0) addXp(delta, targetDone ? `${quest.title} completed` : null);
     } else {
@@ -632,9 +1179,34 @@
         delete quest.logs[today];
         addXp(-quest.xp);
       } else {
+        delete quest.skipLogs[today];
         quest.logs[today] = true;
+        markJustCompleted(quest.id);
         addXp(quest.xp, quest.title);
       }
+    }
+    saveState();
+    renderAll();
+  }
+
+  function toggleSkipQuestToday(questId) {
+    const quest = state.quests.find((q) => q.id === questId);
+    if (!quest) return;
+    const today = localDateKey();
+    if (!quest.logs) quest.logs = {};
+    if (!quest.skipLogs) quest.skipLogs = {};
+    if (quest.skipLogs[today]) {
+      delete quest.skipLogs[today];
+      toast("Quest returned to your to-do list");
+    } else {
+      delete quest.logs[today];
+      if (Array.isArray(quest.subchecksTemplate) && quest.subchecksByDate?.[today]) {
+        const partialCount = quest.subchecksTemplate.filter((item) => quest.subchecksByDate[today][item.id]).length;
+        if (partialCount) addXp(-partialCount * 5);
+        quest.subchecksByDate[today] = {};
+      }
+      quest.skipLogs[today] = true;
+      toast("Quest skipped for today");
     }
     saveState();
     renderAll();
@@ -645,12 +1217,19 @@
     if (!quest || !Array.isArray(quest.subchecksTemplate)) return;
     const today = localDateKey();
     if (!quest.logs) quest.logs = {};
+    if (!quest.skipLogs) quest.skipLogs = {};
     getSubchecksForDate(quest, today);
     const map = quest.subchecksByDate[today];
     map[subId] = !map[subId];
     const allDone = quest.subchecksTemplate.every((t) => Boolean(map[t.id]));
-    if (allDone) quest.logs[today] = true;
-    else delete quest.logs[today];
+    if (allDone) {
+      delete quest.skipLogs[today];
+      quest.logs[today] = true;
+      markJustCompleted(quest.id);
+    } else {
+      delete quest.skipLogs[today];
+      delete quest.logs[today];
+    }
     const label = quest.subchecksTemplate.find((t) => t.id === subId)?.label || "Glass";
     addXp(map[subId] ? 5 : -5, map[subId] ? `${label} logged` : null);
     saveState();
@@ -666,18 +1245,34 @@
     const mins = String(Math.floor(timerRemainingSec / 60)).padStart(2, "0");
     const secs = String(timerRemainingSec % 60).padStart(2, "0");
     document.getElementById("focusTimerDisplay").textContent = `${mins}:${secs}`;
+
+    const ring = document.getElementById("focusRingCircle");
+    if (ring) {
+      const circumference = 2 * Math.PI * 80;
+      const ratio = timerDurationSec > 0 ? timerRemainingSec / timerDurationSec : 1;
+      const offset = circumference * (1 - ratio);
+      ring.style.strokeDasharray = circumference.toFixed(2);
+      ring.style.strokeDashoffset = offset.toFixed(2);
+    }
+  }
+
+  function setFocusRunningState(isRunning) {
+    const card = document.getElementById("focusTimerCard");
+    if (card) card.classList.toggle("running", isRunning);
   }
 
   function startFocusTimer() {
     if (timerInterval) return;
     document.getElementById("startTimerBtn").disabled = true;
     document.getElementById("pauseTimerBtn").disabled = false;
+    setFocusRunningState(true);
     timerInterval = setInterval(() => {
       timerRemainingSec--;
       updateTimerDisplay();
       if (timerRemainingSec <= 0) {
         clearInterval(timerInterval);
         timerInterval = null;
+        setFocusRunningState(false);
         document.getElementById("startTimerBtn").disabled = false;
         document.getElementById("pauseTimerBtn").disabled = true;
         const minsEarned = Math.max(1, Math.round(timerDurationSec / 60));
@@ -695,6 +1290,7 @@
     if (!timerInterval) return;
     clearInterval(timerInterval);
     timerInterval = null;
+    setFocusRunningState(false);
     document.getElementById("startTimerBtn").disabled = false;
     document.getElementById("pauseTimerBtn").disabled = true;
   }
@@ -716,6 +1312,7 @@
 
   function toggleBreathing() {
     const orb = document.getElementById("breathOrb");
+    const aura = document.getElementById("breathAura");
     const label = document.getElementById("breathPhaseText");
     const btn = document.getElementById("toggleBreathBtn");
 
@@ -723,6 +1320,7 @@
       clearInterval(breathInterval);
       breathInterval = null;
       orb.className = "breath-orb";
+      if (aura) aura.classList.remove("active");
       label.textContent = "Ready";
       btn.textContent = "Start Pacer";
       return;
@@ -735,17 +1333,187 @@
       breathStep++;
     };
     breathStep = 0;
+    if (aura) aura.classList.add("active");
     applyPhase();
     btn.textContent = "Stop Pacer";
     breathInterval = setInterval(applyPhase, 4000);
+  }
+
+  const CATEGORY_BG = {
+    Mindset: "./assets/characters/shikamaru.jpg",
+    Focus: "./assets/characters/ayanokoji.jpg",
+    Fitness: "./assets/characters/inosuke.jpg",
+    Nutrition: "./assets/characters/asta.jpg",
+    Social: "./assets/characters/spiderman.svg"
+  };
+
+  const SLOT_BG = {
+    Morning: "./assets/characters/shikamaru.jpg",
+    Afternoon: "./assets/characters/ayanokoji.jpg",
+    Evening: "./assets/characters/inosuke.jpg",
+    Night: "./assets/characters/sasuke.jpg",
+    Others: "./assets/characters/spiderman.svg"
+  };
+
+  const VIEW_BG = {
+    habits: "./assets/characters/spiderman.svg",
+    goals: "./assets/characters/shikamaru.jpg",
+    focus: "./assets/characters/ayanokoji.jpg",
+    body: "./assets/characters/inosuke.jpg",
+    settings: "./assets/characters/sasuke.jpg"
+  };
+
+  function getCharacterOptions() {
+    return state.profile.customAvatar
+      ? [...CHARACTERS, { id: "custom", name: state.profile.customAvatarName || "My Image", role: "Uploaded image", img: state.profile.customAvatar }]
+      : CHARACTERS;
+  }
+
+  function getActiveCharacter() {
+    return getCharacterOptions().find((c) => c.id === state.profile.avatar) || CHARACTERS[0];
+  }
+
+  function setActiveCharacter(charId) {
+    const chosen = getCharacterOptions().find((c) => c.id === charId);
+    if (!chosen) return;
+    state.profile.avatar = chosen.id;
+    saveState();
+    renderSidebarAndHeader();
+    const heroBtn = document.getElementById("openAvatarPickerBtn");
+    if (heroBtn) {
+      heroBtn.classList.remove("avatar-swap");
+      void heroBtn.offsetWidth;
+      heroBtn.classList.add("avatar-swap");
+    }
+    toast(`Companion set: ${chosen.name}`);
+  }
+
+  function imageFileToDataUrl(file, size, square = false) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith("image/")) return reject(new Error("Choose an image file"));
+      if (file.size > 12 * 1024 * 1024) return reject(new Error("Choose an image under 12 MB"));
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Could not read that image"));
+      reader.onload = () => {
+        const image = new Image();
+        image.onerror = () => reject(new Error("Could not open that image"));
+        image.onload = () => {
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          if (square) {
+            canvas.width = size; canvas.height = size;
+            ctx.fillStyle = "#07090d";
+            ctx.fillRect(0, 0, size, size);
+            const scale = Math.max(size / image.width, size / image.height);
+            const width = image.width * scale, height = image.height * scale;
+            ctx.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+          } else {
+            const scale = Math.min(1, size / Math.max(image.width, image.height));
+            canvas.width = Math.round(image.width * scale);
+            canvas.height = Math.round(image.height * scale);
+            ctx.fillStyle = "#07090d";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+          }
+          resolve(canvas.toDataURL("image/jpeg", 0.86));
+        };
+        image.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function showAvatarPickerModal() {
+    const activeId = getActiveCharacter().id;
+    openModal(
+      "Choose Your Companion",
+      `
+      <div class="avatar-picker-grid">
+        ${getCharacterOptions().map(
+          (c) => `
+          <button type="button" class="avatar-option-card ${c.id === activeId ? "selected" : ""}" data-select-avatar="${c.id}">
+            <img src="${c.img}" alt="${escapeHtml(c.name)}" class="avatar-option-img" />
+            <div class="avatar-option-name">${escapeHtml(c.name)}</div>
+            <div class="avatar-option-role">${escapeHtml(c.role)}</div>
+          </button>
+        `
+        ).join("")}
+      </div>
+      <div class="avatar-upload-row">
+        <label class="btn btn-secondary file-btn">Upload Your Image<input type="file" id="customAvatarUpload" accept="image/*" hidden /></label>
+      </div>
+      `,
+      (body, close) => {
+        body.querySelectorAll("[data-select-avatar]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            setActiveCharacter(btn.dataset.selectAvatar);
+            close();
+          });
+        });
+        body.querySelector("#customAvatarUpload").addEventListener("change", async (event) => {
+          try {
+            const image = await imageFileToDataUrl(event.target.files?.[0], 512);
+            state.profile.customAvatar = image;
+            state.profile.customAvatarName = "My Image";
+            state.profile.avatar = "custom";
+            saveState(); renderSidebarAndHeader(); close(); toast("Custom image selected");
+          } catch (error) { toast(error.message); }
+        });
+      }
+    );
   }
 
   // Renderers
   function renderSidebarAndHeader() {
     const levelInfo = getLevelInfo(state.profile.xp);
     const bestStreak = state.quests.reduce((m, q) => Math.max(m, getQuestStreak(q)), 0);
+    const lvl = levelInfo.current.level;
+    const rankTier = lvl >= 9 ? "apex" : lvl >= 6 ? "high" : lvl >= 3 ? "mid" : "low";
+    const levelCard = document.getElementById("sidebarLevelCard");
+    if (levelCard) levelCard.setAttribute("data-rank-tier", rankTier);
 
-    document.getElementById("sidebarLevelBadge").textContent = `LVL ${levelInfo.current.level}`;
+    const char = getActiveCharacter();
+    const sidebarAvatar = document.getElementById("sidebarAvatarImg");
+    if (sidebarAvatar) {
+      sidebarAvatar.src = char.img;
+      sidebarAvatar.alt = char.name;
+    }
+    const heroAvatar = document.getElementById("heroAvatarImg");
+    if (heroAvatar) {
+      heroAvatar.src = char.img;
+      heroAvatar.alt = char.name;
+    }
+    const heroAvatarName = document.getElementById("heroAvatarName");
+    if (heroAvatarName) heroAvatarName.textContent = char.name;
+
+    const appIcon = state.profile.appIcon || "./icons/icon-192.png?v=3";
+    const brandLogo = document.getElementById("brandLogoImg");
+    const appIconPreview = document.getElementById("appIconPreview");
+    if (brandLogo) brandLogo.src = appIcon;
+    if (appIconPreview) appIconPreview.src = appIcon;
+    document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((link) => {
+      link.href = appIcon;
+      link.type = appIcon.startsWith("data:image/jpeg") ? "image/jpeg" : "image/png";
+    });
+
+    const bgUrl = VIEW_BG[currentView] || char.img;
+    const pageBgEl = document.getElementById("pageBackdropImg");
+    if (pageBgEl) {
+      const targetBg = `url("${bgUrl}")`;
+      if (pageBgEl.style.backgroundImage !== targetBg) {
+        pageBgEl.style.backgroundImage = targetBg;
+        pageBgEl.classList.remove("backdrop-fade");
+        void pageBgEl.offsetWidth;
+        pageBgEl.classList.add("backdrop-fade");
+      }
+    }
+
+    ["heroRingCard", "kpiRankCard", "settingsProfileCard"].forEach((id) => {
+      const card = document.getElementById(id);
+      if (card) card.style.setProperty("--card-bg-img", `url("${char.img}")`);
+    });
+
+    document.getElementById("sidebarLevelBadge").textContent = `LVL ${lvl}`;
     document.getElementById("sidebarRankName").textContent = levelInfo.current.name;
     document.getElementById("sidebarXpFill").style.width = `${levelInfo.progressPct}%`;
     document.getElementById("sidebarXpText").textContent = levelInfo.next
@@ -763,6 +1531,43 @@
 
   function renderDashboard() {
     const today = localDateKey();
+    const activeStreak = state.quests.reduce((longest, quest) => Math.max(longest, getQuestStreak(quest)), 0);
+    const bestStreakRecord = state.quests.reduce((longest, quest) => Math.max(longest, getBestQuestStreak(quest)), 0);
+    const streakMilestones = getStreakMilestones(Math.max(activeStreak, bestStreakRecord));
+    const nextMilestone = streakMilestones.find((item) => item.days > activeStreak) || {
+      days: (Math.floor(activeStreak / 365) + 1) * 365,
+      label: `${Math.floor(activeStreak / 365) + 1} years`
+    };
+    const previousMilestone = [...streakMilestones].reverse().find((item) => item.days <= activeStreak);
+    const progressStart = previousMilestone ? previousMilestone.days : 0;
+    const progressRange = nextMilestone.days - progressStart;
+    const progressPct = progressRange > 0 ? Math.min(100, Math.round(((activeStreak - progressStart) / progressRange) * 100)) : 0;
+    document.getElementById("resetDayNumber").textContent = activeStreak
+      ? `${activeStreak}-day streak`
+      : "Start your first streak";
+    document.getElementById("resetJourneyMessage").textContent = activeStreak
+      ? `Your longest active quest streak is ${activeStreak} day${activeStreak === 1 ? "" : "s"}. Keep it going.`
+      : "Complete a quest today to earn your first streak milestone.";
+    document.getElementById("resetProgressLabel").textContent = `Next goal: ${nextMilestone.label}`;
+    document.getElementById("resetProgressPct").textContent = `${activeStreak} / ${nextMilestone.days} day${nextMilestone.days === 1 ? "" : "s"}`;
+    document.getElementById("resetProgressFill").style.width = `${progressPct}%`;
+    document.getElementById("resetMilestones").innerHTML = streakMilestones.map((milestone) => {
+      const achieved = bestStreakRecord >= milestone.days;
+      return `<span class="streak-milestone ${achieved ? "achieved" : ""}">${escapeHtml(milestone.label)}</span>`;
+    }).join("");
+
+    const doneCount = state.quests.filter((q) => q.logs && q.logs[today]).length;
+    const skippedCount = state.quests.filter((q) => q.skipLogs && q.skipLogs[today]).length;
+    const todoCount = Math.max(0, state.quests.length - doneCount - skippedCount);
+    document.getElementById("questTodoCount").textContent = todoCount;
+    document.getElementById("questDoneCount").textContent = doneCount;
+    document.getElementById("questSkippedCount").textContent = skippedCount;
+    document.querySelectorAll("[data-dashboard-filter]").forEach((button) => {
+      const active = button.dataset.dashboardFilter === dashboardTaskFilter;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+    });
+
     const rate = getDayCompletionRate(today);
     const circumference = 2 * Math.PI * 58;
     const offset = circumference - (rate / 100) * circumference;
@@ -809,13 +1614,25 @@
     // Unified Daily Protocol Timeline
     const timelineEl = document.getElementById("timelineContainer");
     timelineEl.innerHTML = SLOT_ORDER.map((slot) => {
-      const items = state.quests.filter((q) => q.slot === slot);
-      const doneCount = items.filter((q) => q.logs && q.logs[today]).length;
+      const allItems = state.quests.filter((q) => q.slot === slot);
+      const items = allItems.filter((q) => {
+        const done = Boolean(q.logs && q.logs[today]);
+        const skipped = Boolean(q.skipLogs && q.skipLogs[today]);
+        if (dashboardTaskFilter === "done") return done;
+        if (dashboardTaskFilter === "skipped") return skipped;
+        return !done && !skipped;
+      });
+      const slotDoneCount = allItems.filter((q) => q.logs && q.logs[today]).length;
+      const slotIcon = SLOT_ICONS[slot] || SLOT_ICONS.Others;
+      const slotBg = SLOT_BG[slot] || CHARACTERS[0].img;
       return `
-        <div class="slot-group">
+        <div class="slot-group card-themed" style="--card-bg-img: url('${slotBg}')">
           <div class="slot-group-header">
-            <span class="slot-title">${slot}</span>
-            <span class="slot-count">${doneCount}/${items.length} done</span>
+            <span class="slot-title-wrap">
+              <span class="slot-anim-icon" aria-hidden="true">${slotIcon}</span>
+              <span class="slot-title">${slot}</span>
+            </span>
+            <span class="slot-count">${slotDoneCount}/${allItems.length} done</span>
           </div>
           <div class="slot-items">
             ${
@@ -823,6 +1640,8 @@
                 ? items
                     .map((item) => {
                       const done = Boolean(item.logs && item.logs[today]);
+                      const skipped = Boolean(item.skipLogs && item.skipLogs[today]);
+                      const isJustDone = justCompletedQuestId === item.id;
                       const subchecks = getSubchecksForDate(item, today);
                       const subHtml = subchecks
                         ? `
@@ -833,7 +1652,7 @@
                                 .map(
                                   (sc) => `
                                 <button type="button" class="glass-chip ${sc.done ? "checked" : ""}" data-toggle-subcheck="${item.id}:${sc.id}">
-                                  <span class="glass-box">${sc.done ? "&#10003;" : ""}</span>
+                                  ${glassDropletSvg(sc.done)}
                                   <span>${escapeHtml(sc.label)}</span>
                                 </button>
                               `
@@ -844,7 +1663,7 @@
                         `
                         : "";
                       return `
-                        <div class="plan-item ${done ? "done" : ""}">
+                        <div class="plan-item ${done ? "done" : ""} ${skipped ? "skipped" : ""} ${isJustDone ? "just-completed" : ""}">
                           <button class="check-btn ${done ? "checked" : ""}" data-toggle-quest="${item.id}" aria-label="Toggle ${escapeHtml(item.title)}">
                             ${done ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>' : ""}
                           </button>
@@ -858,13 +1677,14 @@
                             <div class="plan-meta">
                               <span class="tag tag-${escapeHtml(item.category)}">${escapeHtml(item.category)}</span>
                               <span class="xp-pill">+${item.xp} XP</span>
+                              ${skipped ? `<button type="button" class="quest-action quest-undo" data-skip-quest="${item.id}">Undo skip</button>` : !done ? `<button type="button" class="quest-action" data-skip-quest="${item.id}">Skip today</button>` : ""}
                             </div>
                           </div>
                         </div>
                       `;
                     })
                     .join("")
-                : `<div class="empty-state">No ${slot.toLowerCase()} quests scheduled.</div>`
+                : emptyStateHtml(dashboardTaskFilter === "todo" ? `No ${slot.toLowerCase()} quests to do.` : dashboardTaskFilter === "done" ? `No ${slot.toLowerCase()} quests completed yet.` : `No ${slot.toLowerCase()} quests skipped.`)
             }
           </div>
         </div>
@@ -891,12 +1711,12 @@
                     <span>${totalDays} total reps</span>
                   </div>
                 </div>
-                <span class="streak-badge">${streak}d streak</span>
+                ${streakBadgeHtml(streak)}
               </div>
             `;
           })
           .join("")
-      : `<div class="empty-state">No quests yet.</div>`;
+      : emptyStateHtml("No quests yet.");
 
     // 7-Day Pulse Chart
     const pulseEl = document.getElementById("weeklyPulseChart");
@@ -941,7 +1761,7 @@
             `;
           })
           .join("")
-      : `<div class="empty-state">No active goals yet.</div>`;
+      : emptyStateHtml("No active goals yet.");
   }
 
   function renderHabitsView() {
@@ -951,7 +1771,7 @@
     const el = document.getElementById("habitsFullList");
 
     if (!list.length) {
-      el.innerHTML = `<div class="empty-state">No quests match this filter. Create one to start tracking.</div>`;
+      el.innerHTML = emptyStateHtml("No quests match this filter. Create one to start tracking.");
       return;
     }
 
@@ -965,8 +1785,9 @@
           const isDone = Boolean(q.logs && q.logs[dk]);
           cells.push(`<div class="heat-cell ${isDone ? "done" : ""} ${i === 0 ? "today" : ""}" title="${dk}"></div>`);
         }
+        const catBg = CATEGORY_BG[q.category] || CHARACTERS[0].img;
         return `
-          <div class="habit-card">
+          <div class="habit-card card-themed" style="--card-bg-img: url('${catBg}')">
             <div class="habit-card-top">
               <div style="display:flex; gap:10px; align-items:flex-start;">
                 <button class="check-btn ${doneToday ? "checked" : ""}" data-toggle-quest="${q.id}">
@@ -977,7 +1798,7 @@
                   <div class="plan-meta">
                     <span class="tag tag-${escapeHtml(q.category)}">${escapeHtml(q.category)}</span>
                     <span class="xp-pill">+${q.xp} XP</span>
-                    <span class="streak-badge">${streak}d streak</span>
+                    ${streakBadgeHtml(streak)}
                   </div>
                 </div>
               </div>
@@ -1000,7 +1821,7 @@
   function renderGoalsView() {
     const el = document.getElementById("goalsFullList");
     if (!state.goals.length) {
-      el.innerHTML = `<div class="empty-state">No goals yet. Click "+ New Goal" to define a measurable target.</div>`;
+      el.innerHTML = emptyStateHtml('No goals yet. Click "+ New Goal" to define a measurable target.');
       return;
     }
 
@@ -1009,14 +1830,17 @@
         const total = g.milestones.length || 1;
         const done = g.milestones.filter((m) => m.done).length;
         const pct = Math.round((done / total) * 100);
+        const complete = pct === 100;
+        const catBg = CATEGORY_BG[g.category] || CHARACTERS[0].img;
         return `
-          <div class="goal-card">
+          <div class="goal-card card-themed ${complete ? "goal-complete" : ""}" style="--card-bg-img: url('${catBg}')">
             <div class="habit-card-top">
               <div>
                 <div class="habit-row-title">${escapeHtml(g.title)}</div>
                 <div class="plan-meta">
                   <span class="tag tag-${escapeHtml(g.category)}">${escapeHtml(g.category)}</span>
                   <span class="log-item-sub">Target: ${escapeHtml(g.targetDate || "Open")}</span>
+                  ${complete ? goalTrophyBadgeHtml() : ""}
                 </div>
               </div>
               <button class="icon-btn" data-delete-goal="${g.id}" title="Delete goal">&times;</button>
@@ -1064,10 +1888,10 @@
       `
           )
           .join("")
-      : `<div class="empty-state">No detox gates logged yet. Earn your scroll or resist the urge.</div>`;
+      : emptyStateHtml("No detox gates logged yet. Earn your scroll or resist the urge.");
   }
 
-  function renderBodyView() {
+  function renderNutritionView() {
     const today = localDateKey();
     const meals = state.mealsByDate[today] || [];
     const totals = meals.reduce(
@@ -1116,7 +1940,48 @@
       `
           )
           .join("")
-      : `<div class="empty-state">No meals logged today.</div>`;
+      : emptyStateHtml("No meals logged today.");
+
+  }
+
+  function renderWorkoutView() {
+    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const timeOrder = { Morning: 0, Evening: 1 };
+    const planList = document.getElementById("workoutPlanList");
+    planList.innerHTML = state.workoutPlan.length
+      ? days.map((day) => {
+          const sessions = state.workoutPlan
+            .filter((session) => session.day === day)
+            .sort((a, b) => (timeOrder[a.time] ?? 2) - (timeOrder[b.time] ?? 2));
+          if (!sessions.length) return "";
+          return `
+            <section class="workout-day-block">
+              <h3 class="workout-day-heading">${day}</h3>
+              <div class="workout-day-sessions">
+                ${sessions.map((session) => `
+                  <article class="workout-session-card">
+                    <div class="workout-session-top">
+                      <span class="workout-session-time">${escapeHtml(session.time)}</span>
+                      ${session.optional ? `<span class="workout-optional">Optional</span>` : ""}
+                      <button type="button" class="btn btn-sm btn-ghost" data-edit-workout-session="${escapeHtml(session.id)}">Edit</button>
+                    </div>
+                    <h4>${escapeHtml(session.title)}</h4>
+                    <div class="workout-table-wrap">
+                      <table class="workout-exercise-table">
+                        <thead><tr><th>Exercise / Activity</th><th>Duration / Reps</th><th>Sets</th></tr></thead>
+                        <tbody>${(Array.isArray(session.activities) ? session.activities : []).map((item) => `
+                          <tr><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.prescription)}</td><td>${escapeHtml(item.sets)}</td></tr>
+                        `).join("")}</tbody>
+                      </table>
+                    </div>
+                    ${session.note ? `<p class="workout-session-note">${escapeHtml(session.note)}</p>` : ""}
+                  </article>
+                `).join("")}
+              </div>
+            </section>
+          `;
+        }).join("")
+      : emptyStateHtml("No sessions in your weekly plan yet. Add one to build your schedule.");
 
     document.getElementById("workoutsList").innerHTML = state.workouts.length
       ? state.workouts
@@ -1126,14 +1991,114 @@
         <div class="log-item">
           <div>
             <div><strong>${escapeHtml(w.name)}</strong></div>
-            <div class="log-item-sub">${escapeHtml(w.detail)} • RPE ${w.rpe}/10 • ${escapeHtml(w.date)}</div>
+            ${w.planSession ? `<div class="workout-source-label">${escapeHtml(w.planSession)}</div>` : ""}
+            ${Array.isArray(w.activities) && w.activities.length ? workoutActivityTableHtml(w.activities) : `<div class="log-item-sub workout-log-detail">${escapeHtml(w.detail || "")}</div>`}
+            ${w.notes ? `<div class="log-item-sub workout-session-note">${escapeHtml(w.notes)}</div>` : ""}
+            <div class="log-item-sub workout-log-meta">RPE ${w.rpe}/10 • ${escapeHtml(w.date)}</div>
           </div>
-          <button class="icon-btn" data-delete-workout="${w.id}">&times;</button>
+          <div class="header-actions">
+            <button class="btn btn-sm btn-ghost" type="button" data-edit-workout="${escapeHtml(w.id)}">Edit</button>
+            <button class="icon-btn" data-delete-workout="${escapeHtml(w.id)}" aria-label="Remove workout">&times;</button>
+          </div>
         </div>
       `
           )
           .join("")
-      : `<div class="empty-state">No workouts logged yet.</div>`;
+      : emptyStateHtml("No workouts logged yet.");
+  }
+
+  function renderBooksView() {
+    const reading = state.books.filter((book) => book.status === "reading").length;
+    const finished = state.books.filter((book) => book.status === "finished").length;
+    const planned = state.books.filter((book) => book.status === "planned").length;
+    document.getElementById("bookSummary").innerHTML = `
+      <span><strong>${reading}</strong> Reading</span>
+      <span><strong>${planned}</strong> Want to Read</span>
+      <span><strong>${finished}</strong> Finished</span>
+    `;
+
+    const list = document.getElementById("booksList");
+    list.innerHTML = state.books.length
+      ? state.books.map((book) => {
+          const totalPages = Math.max(1, Number(book.totalPages) || 1);
+          const pagesRead = Math.max(0, Math.min(totalPages, Number(book.pagesRead) || 0));
+          const progress = Math.round((pagesRead / totalPages) * 100);
+          const statusLabel = book.status === "finished" ? "Finished" : book.status === "reading" ? "Reading" : "Want to Read";
+          return `
+            <article class="book-card">
+              <div class="book-card-top">
+                <div class="book-cover-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5A2.5 2.5 0 017.5 2H21v19H7.5A2.5 2.5 0 015 18.5zM5 4.5v14M9 7h8M9 11h8M9 15h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div class="book-title-wrap">
+                  <h3>${escapeHtml(book.title)}</h3>
+                  <p>${escapeHtml(book.author || "Author not added")}</p>
+                </div>
+                <span class="book-status status-${escapeHtml(book.status)}">${statusLabel}</span>
+                <button type="button" class="icon-btn" data-delete-book="${book.id}" aria-label="Remove ${escapeHtml(book.title)}">&times;</button>
+              </div>
+              <div class="book-progress-meta"><span>${pagesRead} of ${totalPages} pages</span><strong>${progress}%</strong></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
+              <form class="book-progress-form" data-book-progress-form="${book.id}">
+                <label class="book-page-field"><span>Current page</span><input class="input" type="number" name="pagesRead" min="0" max="${totalPages}" value="${pagesRead}" ${book.status === "finished" ? "disabled" : ""} /></label>
+                <button type="submit" class="btn btn-sm btn-secondary" ${book.status === "finished" ? "disabled" : ""}>Save progress</button>
+                ${book.status === "finished" ? `<span class="book-finished-date">Finished ${escapeHtml(book.finishedDate || "")}</span>` : `<button type="button" class="btn btn-sm btn-ghost" data-finish-book="${book.id}">Mark finished</button>`}
+              </form>
+            </article>
+          `;
+        }).join("")
+      : emptyStateHtml("Your reading list is empty. Add a book to start tracking your progress.");
+  }
+
+  function renderJournalView() {
+    const list = document.getElementById("journalList");
+    list.innerHTML = state.journalEntries.length ? [...state.journalEntries]
+      .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))
+      .map((entry) => `
+        <article class="personal-entry-card">
+          <div class="personal-entry-heading"><div><h3>${escapeHtml(entry.title || "Journal entry")}</h3><small>${escapeHtml(entry.date || "")}</small></div><div class="header-actions"><button class="btn btn-sm btn-ghost" type="button" data-edit-journal="${escapeHtml(entry.id)}">Edit</button><button class="icon-btn" type="button" data-delete-journal="${escapeHtml(entry.id)}" aria-label="Delete entry">&times;</button></div></div>
+          <p>${escapeHtml(entry.body).replace(/\n/g, "<br>")}</p>
+        </article>
+      `).join("") : emptyStateHtml("No journal entries yet. Start with a thought from today.");
+  }
+
+  function renderBrainstormingView() {
+    const list = document.getElementById("brainstormList");
+    list.innerHTML = state.brainstorms.length ? [...state.brainstorms]
+      .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))
+      .map((idea) => `
+        <article class="personal-entry-card">
+          <div class="personal-entry-heading"><div><h3>${escapeHtml(idea.title)}</h3><small>${escapeHtml(idea.date || "")}</small></div><div class="header-actions"><button class="btn btn-sm btn-ghost" type="button" data-edit-brainstorm="${escapeHtml(idea.id)}">Edit</button><button class="icon-btn" type="button" data-delete-brainstorm="${escapeHtml(idea.id)}" aria-label="Delete idea">&times;</button></div></div>
+          ${idea.body ? `<p>${escapeHtml(idea.body).replace(/\n/g, "<br>")}</p>` : ""}
+        </article>
+      `).join("") : emptyStateHtml("Your idea board is empty. Save a thought to get started.");
+  }
+
+  function renderTodoView() {
+    const list = document.getElementById("todoList");
+    const statuses = [{ id: "todo", label: "Yet to do" }, { id: "inProgress", label: "In progress" }, { id: "done", label: "Done" }];
+    const counts = Object.fromEntries(statuses.map(({ id }) => [id, state.todoItems.filter((task) => task.status === id).length]));
+    document.querySelectorAll("[data-todo-tab]").forEach((button) => {
+      const active = button.dataset.todoTab === todoStatusFilter;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+      button.querySelector("[data-todo-count]").textContent = counts[button.dataset.todoTab] || 0;
+    });
+    const tasks = [...state.todoItems].filter((task) => task.status === todoStatusFilter).sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"));
+    list.innerHTML = tasks.length ? tasks.map((task) => `
+      <article class="todo-item ${task.status === "done" ? "is-done" : ""}">
+        <div class="todo-task-label"><span>${escapeHtml(task.title)}</span>${task.dueDate ? `<small>${escapeHtml(task.dueDate)}</small>` : ""}</div>
+        <select class="input todo-status-select" data-todo-status="${escapeHtml(task.id)}" aria-label="Status for ${escapeHtml(task.title)}">
+          ${statuses.map(({ id, label }) => `<option value="${id}" ${task.status === id ? "selected" : ""}>${label}</option>`).join("")}
+        </select>
+        <button class="icon-btn" type="button" data-delete-todo="${escapeHtml(task.id)}" aria-label="Delete task">&times;</button>
+      </article>
+    `).join("") : emptyStateHtml(todoStatusFilter === "todo" ? "Nothing waiting to be done." : todoStatusFilter === "inProgress" ? "No tasks in progress." : "No completed tasks yet.");
+  }
+
+  function resetEntryForm(form, type) {
+    form.reset();
+    delete form.dataset.editId;
+    form.querySelector('[type="submit"]').textContent = type === "journal" ? "Save Entry" : "Save Idea";
+    form.querySelector(`[data-cancel-edit="${type}"]`).hidden = true;
   }
 
   function renderSettings() {
@@ -1150,7 +2115,12 @@
     if (currentView === "habits") renderHabitsView();
     if (currentView === "goals") renderGoalsView();
     if (currentView === "focus") renderFocusView();
-    if (currentView === "body") renderBodyView();
+    if (currentView === "nutrition") renderNutritionView();
+    if (currentView === "workout") renderWorkoutView();
+    if (currentView === "books") renderBooksView();
+    if (currentView === "journal") renderJournalView();
+    if (currentView === "brainstorming") renderBrainstormingView();
+    if (currentView === "todo") renderTodoView();
     if (currentView === "settings") renderSettings();
   }
 
@@ -1177,12 +2147,68 @@
     document.getElementById("addPlanTaskBtn").addEventListener("click", () => showQuestModal());
     document.getElementById("addGoalBtn").addEventListener("click", showGoalModal);
     document.getElementById("addMealBtn").addEventListener("click", showMealModal);
-    document.getElementById("addWorkoutBtn").addEventListener("click", showWorkoutModal);
+    document.getElementById("addWorkoutBtn").addEventListener("click", () => showWorkoutModal());
+    document.getElementById("addWorkoutSessionBtn").addEventListener("click", () => showWorkoutSessionModal());
+    document.getElementById("toggleWorkoutPlanBtn").addEventListener("click", (event) => {
+      const button = event.currentTarget;
+      const plan = document.getElementById("workoutPlanList");
+      const expanded = button.getAttribute("aria-expanded") === "true";
+      button.setAttribute("aria-expanded", String(!expanded));
+      button.setAttribute("aria-label", expanded ? "Expand weekly training plan" : "Collapse weekly training plan");
+      button.title = expanded ? "Expand" : "Collapse";
+      button.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${expanded ? "M7.5 6l4 4-4 4" : "M6 7.5l4 4 4-4"}" /></svg>`;
+      plan.hidden = expanded;
+    });
+    document.getElementById("restoreWorkoutPlanBtn").addEventListener("click", () => {
+      if (!confirm("Restore the original weekly workout plan? Your edits to planned sessions will be replaced.")) return;
+      state.workoutPlan = buildDefaultWorkoutPlan();
+      saveState();
+      renderAll();
+      toast("Default weekly plan restored");
+    });
+    document.getElementById("addBookBtn").addEventListener("click", showBookModal);
     document.getElementById("habitCategoryFilter").addEventListener("change", renderHabitsView);
+    document.getElementById("sidebarAvatarBtn").addEventListener("click", showAvatarPickerModal);
+    document.getElementById("openAvatarPickerBtn").addEventListener("click", showAvatarPickerModal);
+    document.getElementById("settingsAvatarBtn").addEventListener("click", showAvatarPickerModal);
+    document.getElementById("appIconUpload").addEventListener("change", async (event) => {
+      try {
+        const image = await imageFileToDataUrl(event.target.files?.[0], 192, true);
+        state.profile.appIcon = image;
+        saveState(); renderSidebarAndHeader(); toast("Application icon updated");
+      } catch (error) { toast(error.message); }
+      event.target.value = "";
+    });
+    document.getElementById("resetAppIconBtn").addEventListener("click", () => {
+      delete state.profile.appIcon;
+      saveState(); renderSidebarAndHeader(); toast("Default application icon restored");
+    });
+
+    document.body.addEventListener("pointerdown", (e) => {
+      if (e.clientX || e.clientY) {
+        lastClickPoint = { x: e.clientX, y: e.clientY };
+      }
+    });
 
     document.body.addEventListener("click", (e) => {
+      const todoTab = e.target.closest("[data-todo-tab]");
+      if (todoTab) {
+        todoStatusFilter = todoTab.dataset.todoTab;
+        renderTodoView();
+        return;
+      }
+
       const toggleQuest = e.target.closest("[data-toggle-quest]");
       if (toggleQuest) return toggleQuestToday(toggleQuest.dataset.toggleQuest);
+
+      const skipQuest = e.target.closest("[data-skip-quest]");
+      if (skipQuest) return toggleSkipQuestToday(skipQuest.dataset.skipQuest);
+
+      const dashboardFilter = e.target.closest("[data-dashboard-filter]");
+      if (dashboardFilter) {
+        dashboardTaskFilter = dashboardFilter.dataset.dashboardFilter;
+        return renderDashboard();
+      }
 
       const toggleSub = e.target.closest("[data-toggle-subcheck]");
       if (toggleSub) {
@@ -1231,9 +2257,165 @@
         renderAll();
         return;
       }
+
+      const editWorkout = e.target.closest("[data-edit-workout]");
+      if (editWorkout) {
+        const workout = state.workouts.find((item) => item.id === editWorkout.dataset.editWorkout);
+        if (workout) showWorkoutModal(workout);
+        return;
+      }
+
+      const editPlanSession = e.target.closest("[data-edit-workout-session]");
+      if (editPlanSession) {
+        const session = state.workoutPlan.find((item) => item.id === editPlanSession.dataset.editWorkoutSession);
+        if (session) showWorkoutSessionModal(session);
+        return;
+      }
+
+      const deletePlanSession = e.target.closest("[data-delete-plan-session]");
+      if (deletePlanSession) {
+        state.workoutPlan = state.workoutPlan.filter((item) => item.id !== deletePlanSession.dataset.deletePlanSession);
+        saveState();
+        closeModal();
+        renderAll();
+        toast("Planned session removed");
+        return;
+      }
+
+      const finishBook = e.target.closest("[data-finish-book]");
+      if (finishBook) {
+        const book = state.books.find((item) => item.id === finishBook.dataset.finishBook);
+        if (!book) return;
+        const newlyFinished = book.status !== "finished";
+        book.pagesRead = Number(book.totalPages) || 1;
+        book.status = "finished";
+        book.finishedDate = localDateKey();
+        if (newlyFinished) addXp(50, "Book finished");
+        saveState();
+        renderAll();
+        if (!newlyFinished) toast("Book is already finished");
+        return;
+      }
+
+      const delBook = e.target.closest("[data-delete-book]");
+      if (delBook) {
+        state.books = state.books.filter((item) => item.id !== delBook.dataset.deleteBook);
+        saveState();
+        renderAll();
+        return;
+      }
+
+      const editJournal = e.target.closest("[data-edit-journal]");
+      if (editJournal) {
+        const entry = state.journalEntries.find((item) => item.id === editJournal.dataset.editJournal);
+        if (!entry) return;
+        const form = document.getElementById("journalForm");
+        form.elements.title.value = entry.title || "";
+        form.elements.body.value = entry.body || "";
+        form.dataset.editId = entry.id;
+        form.querySelector('[type="submit"]').textContent = "Update Entry";
+        form.querySelector('[data-cancel-edit="journal"]').hidden = false;
+        form.elements.body.focus();
+        return;
+      }
+
+      const delJournal = e.target.closest("[data-delete-journal]");
+      if (delJournal) {
+        state.journalEntries = state.journalEntries.filter((item) => item.id !== delJournal.dataset.deleteJournal);
+        saveState(); renderAll(); return;
+      }
+
+      const editBrainstorm = e.target.closest("[data-edit-brainstorm]");
+      if (editBrainstorm) {
+        const idea = state.brainstorms.find((item) => item.id === editBrainstorm.dataset.editBrainstorm);
+        if (!idea) return;
+        const form = document.getElementById("brainstormForm");
+        form.elements.title.value = idea.title || "";
+        form.elements.body.value = idea.body || "";
+        form.dataset.editId = idea.id;
+        form.querySelector('[type="submit"]').textContent = "Update Idea";
+        form.querySelector('[data-cancel-edit="brainstorm"]').hidden = false;
+        form.elements.title.focus();
+        return;
+      }
+
+      const delBrainstorm = e.target.closest("[data-delete-brainstorm]");
+      if (delBrainstorm) {
+        state.brainstorms = state.brainstorms.filter((item) => item.id !== delBrainstorm.dataset.deleteBrainstorm);
+        saveState(); renderAll(); return;
+      }
+
+      const delTodo = e.target.closest("[data-delete-todo]");
+      if (delTodo) {
+        state.todoItems = state.todoItems.filter((item) => item.id !== delTodo.dataset.deleteTodo);
+        saveState(); renderAll(); return;
+      }
+    });
+
+    document.getElementById("journalForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const fd = new FormData(form);
+      const entry = { title: fd.get("title").toString().trim() || "Journal entry", body: fd.get("body").toString().trim() };
+      if (form.dataset.editId) {
+        const saved = state.journalEntries.find((item) => item.id === form.dataset.editId);
+        if (saved) Object.assign(saved, entry);
+      } else {
+        state.journalEntries.unshift({ id: uid("journal"), ...entry, date: localDateKey(), createdAt: new Date().toISOString() });
+      }
+      resetEntryForm(form, "journal"); saveState(); renderAll(); toast("Journal entry saved");
+    });
+
+    document.getElementById("brainstormForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const fd = new FormData(form);
+      const idea = { title: fd.get("title").toString().trim(), body: fd.get("body").toString().trim() };
+      if (form.dataset.editId) {
+        const saved = state.brainstorms.find((item) => item.id === form.dataset.editId);
+        if (saved) Object.assign(saved, idea);
+      } else {
+        state.brainstorms.unshift({ id: uid("idea"), ...idea, date: localDateKey(), createdAt: new Date().toISOString() });
+      }
+      resetEntryForm(form, "brainstorm"); saveState(); renderAll(); toast("Idea saved");
+    });
+
+    document.querySelectorAll("[data-cancel-edit]").forEach((button) => button.addEventListener("click", () => {
+      resetEntryForm(button.closest("form"), button.dataset.cancelEdit);
+    }));
+
+    document.getElementById("todoForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      state.todoItems.unshift({ id: uid("todo"), title: fd.get("title").toString().trim(), dueDate: fd.get("dueDate").toString(), status: "todo", done: false, createdAt: new Date().toISOString() });
+      e.currentTarget.reset(); saveState(); renderAll();
+    });
+
+    document.getElementById("booksList").addEventListener("submit", (e) => {
+      const form = e.target.closest("[data-book-progress-form]");
+      if (!form) return;
+      e.preventDefault();
+      const book = state.books.find((item) => item.id === form.dataset.bookProgressForm);
+      if (!book) return;
+      const previousStatus = book.status;
+      const submittedPages = Number(new FormData(form).get("pagesRead")) || 0;
+      const totalPages = Math.max(1, Number(book.totalPages) || 1);
+      book.pagesRead = Math.max(0, Math.min(totalPages, submittedPages));
+      book.status = book.pagesRead >= totalPages ? "finished" : book.pagesRead > 0 ? "reading" : "planned";
+      book.finishedDate = book.status === "finished" ? localDateKey() : "";
+      if (book.status === "finished" && previousStatus !== "finished") addXp(50, "Book finished");
+      saveState();
+      renderAll();
+      if (book.status !== "finished" || previousStatus === "finished") toast("Reading progress saved");
     });
 
     document.body.addEventListener("change", (e) => {
+      const todoStatus = e.target.closest("[data-todo-status]");
+      if (todoStatus) {
+        const task = state.todoItems.find((item) => item.id === todoStatus.dataset.todoStatus);
+        if (task) { task.status = todoStatus.value; task.done = task.status === "done"; saveState(); renderTodoView(); }
+        return;
+      }
       const ms = e.target.closest("[data-toggle-milestone]");
       if (!ms) return;
       const [goalId, milestoneId] = ms.dataset.toggleMilestone.split(":");

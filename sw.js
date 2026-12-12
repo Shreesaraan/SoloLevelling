@@ -1,4 +1,4 @@
-const CACHE_NAME = "sololevelling-v3";
+const CACHE_NAME = "sololevelling-v22";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,7 +10,13 @@ const ASSETS = [
   "./icons/icon-192.png",
   "./icons/icon-192.png?v=3",
   "./icons/icon-512.png",
-  "./icons/icon-512.png?v=3"
+  "./icons/icon-512.png?v=3",
+  "./assets/characters/shikamaru.jpg",
+  "./assets/characters/sasuke.jpg",
+  "./assets/characters/ayanokoji.jpg",
+  "./assets/characters/asta.jpg",
+  "./assets/characters/inosuke.jpg",
+  "./assets/characters/spiderman.svg"
 ];
 
 self.addEventListener("install", (event) => {
